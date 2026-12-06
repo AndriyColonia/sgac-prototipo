@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Prototipo académico del Sistema de Gestión de Accesos y Credenciales. Datos ficticios.">
+<title>SGAC · Prototipo académico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5F7FA,#0B1220);--surf:light-dark(#FFFFFF,#111A2B);--soft:light-dark(#F8FAFC,#0E1626);--ink:light-dark(#0F172A,#E5E9F0);--mut:light-dark(#475569,#A3AEC2);--line:light-dark(#E2E8F0,#22304A);--acc:light-dark(#1D4ED8,#7AA7FF);--accbg:light-dark(#EFF6FF,#14254A);--onacc:light-dark(#FFFFFF,#0B1220);--ok:light-dark(#166534,#86EFAC);--okbg:light-dark(#DCFCE7,#0F2E1D);--warn:light-dark(#92400E,#FCD34D);--warnbg:light-dark(#FEF3C7,#3A2A08);--bad:light-dark(#991B1B,#FCA5A5);--badbg:light-dark(#FEE2E2,#3B1212);--info:light-dark(#1E40AF,#A9C6FF);--infobg:light-dark(#DBEAFE,#14254A);--mutbg:light-dark(#F1F5F9,#1E293B);--danger:light-dark(#B91C1C,#F87171);--ondanger:light-dark(#FFFFFF,#1A0505)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;background:#0F172A;color:#fff;padding-block:12px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;gap:12px}
+.brand b{font-size:16px;display:block}
+.brand small{font-size:12px;color:#CBD5E1}
+.pill{padding:3px 10px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:600;white-space:nowrap}
+.who{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.who span{text-align:right;font-size:13px;color:#CBD5E1}
+.who strong{display:block;color:#fff;font-size:14px}
+.top .btn{background:transparent;color:#fff;border-color:#334155}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:calc(100vh - 64px)}
+.nav{background:var(--surf);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.nav h3{margin:0 10px 8px;font-size:12px;color:var(--mut);font-weight:600}
+.nav a{padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;white-space:nowrap}
+.nav a.on{background:var(--accbg);color:var(--acc);font-weight:600}
+.main{padding:26px max(28px,env(safe-area-inset-right,0px)) 90px 30px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:clamp(24px,3vw,30px);line-height:1.15;letter-spacing:-.01em}
+h2{margin:0;font-size:17px}
+.sub{margin:4px 0 0;color:var(--mut);font-size:14px;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:13px 16px;display:flex;flex-direction:column;gap:2px}
+.kpi span{font-size:12px;color:var(--mut)}
+.kpi b{font-size:16px}
+.kpi b.big{font-size:26px}
+.kpi small{font-size:12px;color:var(--mut)}
+.box{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.box.flush{padding:0;overflow:hidden;gap:0}
+.boxhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:15px 20px;border-bottom:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:start}
+.b{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-ok{background:var(--okbg);color:var(--ok)}.b-warn{background:var(--warnbg);color:var(--warn)}.b-bad{background:var(--badbg);color:var(--bad)}.b-info{background:var(--infobg);color:var(--info)}.b-mut{background:var(--mutbg);color:var(--mut)}
+.btn{min-height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--surf);font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--mut)}
+.btn:focus-visible,.nav a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn-p{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.btn-d{background:var(--danger);border-color:var(--danger);color:var(--ondanger)}
+.btn-s{min-height:34px;padding:0 12px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label,.lbl{font-size:13px;font-weight:600}
+input[type=text],input[type=password],input[type=date],select,textarea{min-height:44px;padding:8px 12px;border:1px solid light-dark(#CBD5E1,#334155);border-radius:8px;background:var(--surf);font-size:16px;width:100%}
+textarea{resize:vertical;min-height:80px}
+.hint{font-size:12px;color:var(--mut)}
+.err{padding:10px 12px;border-radius:8px;background:var(--badbg);color:var(--bad);font-size:14px}
+.note{padding:12px 14px;border-radius:8px;background:var(--soft);font-size:14px;color:var(--mut)}
+.warnbar{padding:12px 16px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:14px;font-weight:500}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:11px 14px;background:var(--soft);white-space:nowrap}
+td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--mut);font-size:12px}
+tr.sel td{background:var(--accbg)}
+tr.click{cursor:pointer}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.fields div{padding:13px 20px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.fields span{font-size:12px;color:var(--mut)}
+.fields b{font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;font-size:13px;border:1px solid var(--line);background:var(--surf)}
+.chip.okc{border-color:transparent;background:var(--okbg);color:var(--ok);font-weight:600}
+.chip.lock{border:1px dashed var(--mut);color:var(--mut);background:transparent;cursor:pointer}
+.chip.pick{cursor:pointer}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.kv span{color:var(--mut)}
+.kv b{text-align:right}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px}
+.steps li{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.steps i{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+.steps li.done{color:var(--ink)}.steps li.done i{background:var(--ok);border-color:var(--ok);color:var(--onacc)}
+.steps li.cur{color:var(--acc);font-weight:700}.steps li.cur i{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.clock{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 16px;border-radius:10px;background:var(--warnbg);color:var(--warn)}
+.clock b{font-size:30px;font-variant-numeric:tabular-nums}
+.clock.late{background:var(--badbg);color:var(--bad)}
+.clock.done{background:var(--okbg);color:var(--ok)}
+.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.check li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:14px}
+.log li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px}
+.log time{color:var(--mut);font-size:13px}
+.center{display:grid;place-items:center;padding:48px 16px 90px}
+.card{width:min(440px,100%);background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.lockico{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--badbg);color:var(--bad)}
+.qr{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;width:150px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.qr span{aspect-ratio:1;background:#0F172A}.qr span.o{background:#fff}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.role{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.role b{font-size:15px}
+.role p{margin:0;font-size:13px;color:var(--mut)}
+.role .btn{margin-top:auto;align-self:flex-start}
+.grp{font-size:13px;font-weight:700;color:var(--mut);margin:6px 0 -4px}
+.cycle{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cycle span{padding:6px 12px;border-radius:8px;border:1px solid var(--line);font-size:13px;color:var(--mut)}
+.cycle span.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+.cycle em{color:var(--mut);font-style:normal}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 4px 14px rgba(15,23,42,.25)}
+.drawer{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:31;width:min(330px,calc(100vw - 36px));background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(15,23,42,.25)}
+.drawer .btn{justify-content:flex-start;text-align:left}
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:20px}
+.modal{width:min(680px,100%);max-height:86vh;overflow:auto;background:var(--surf);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.modal h4{margin:10px 0 0;font-size:14px}
+.modal p,.modal ul{margin:0;font-size:14px}
+#toast{position:fixed;left:max(18px,env(safe-area-inset-left,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:50;max-width:min(440px,calc(100vw - 110px));padding:12px 16px;border-radius:10px;background:#0F172A;color:#fff;font-size:14px;box-shadow:0 6px 20px rgba(15,23,42,.3)}
+#toast.r{background:#991B1B}
+.foot{font-size:12px;color:var(--mut);margin-top:auto}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.shell{grid-template-columns:minmax(0,1fr)}.nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}.nav h3{display:none}.main{padding:20px 16px 90px}.who span{text-align:left}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 8px}.log li{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" hidden></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const pad = (n, w = 2) => String(n).padStart(w, '0');
+const at = (y, mo, d, h, mi) => new Date(y, mo - 1, d, h, mi).getTime();
+const fmt = t => { const d = new Date(t); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const hm = t => fmt(t).slice(11);
+const fmtD = s => { const p = s.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+const endOf = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 23, 59, 59).getTime(); };
+const dur = ms => { const m = Math.max(0, Math.round(ms / MIN)); return Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+const hash = s => { let h = 0x811c9dc5, out = ''; for (let k = 0; k < 4; k++) { for (const ch of s + k) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } out += h.toString(16).padStart(8, '0'); } return out; };
+const rnd4 = () => Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, 'X');
+
+const FIELDS = { nombres: 'Nombres', apellidos: 'Apellidos', fechaNac: 'Fecha de nacimiento', caducidad: 'Caducidad del DNI', defuncion: 'Defunción', domicilio: 'Domicilio', estadoCivil: 'Estado civil', padres: 'Nombres de los padres' };
+const RUIPN = {
+  '10203040': { nombres: 'ANA LUCÍA', apellidos: 'MENDOZA RÍOS', fechaNac: '02/05/1988', caducidad: '15/10/2030', defuncion: 'No registra', domicilio: 'Av. Los Álamos 450, Santiago de Surco, Lima', estadoCivil: 'Casada', padres: 'Jorge Mendoza / Elena Ríos' },
+  '20304050': { nombres: 'PEDRO JOSÉ', apellidos: 'QUISPE MAMANI', fechaNac: '19/11/1975', caducidad: '03/03/2027', defuncion: 'No registra', domicilio: 'Jr. Ayacucho 210, Puno', estadoCivil: 'Soltero', padres: 'Mario Quispe / Juana Mamani' },
+  '30405060': { nombres: 'ROSA ELENA', apellidos: 'CAMPOS VERA', fechaNac: '07/08/1993', caducidad: '21/01/2029', defuncion: 'No registra', domicilio: 'Calle Las Gardenias 88, Trujillo', estadoCivil: 'Soltera', padres: 'Hugo Campos / Marta Vera' },
+  '40506070': { nombres: 'LUIS FERNANDO', apellidos: 'SALAZAR ORTIZ', fechaNac: '30/01/1969', caducidad: '12/06/2026', defuncion: 'No registra', domicilio: 'Av. Ejército 1020, Arequipa', estadoCivil: 'Viudo', padres: 'Fernando Salazar / Irma Ortiz' },
+  '50607080': { nombres: 'CARMEN JULIA', apellidos: 'ESPINOZA PAZ', fechaNac: '14/12/1950', caducidad: '09/09/2025', defuncion: 'Registra (03/02/2026)', domicilio: 'Psje. San Martín 15, Huancayo', estadoCivil: 'Casada', padres: 'Julio Espinoza / Rosa Paz' }
+};
+const CONV = [
+  { id: 'CV-2025-0148', entidad: 'Banco Ejemplo S.A.', finalidad: 'Verificación de identidad de clientes', vence: '2027-06-30', campos: ['nombres', 'apellidos', 'fechaNac', 'caducidad', 'defuncion'], motivos: ['Apertura de cuenta de ahorros', 'Solicitud de crédito', 'Actualización de datos del cliente'] },
+  { id: 'CV-2024-0093', entidad: 'Notaría Ejemplo', finalidad: 'Verificación de comparecientes', vence: '2027-03-31', campos: ['nombres', 'apellidos', 'fechaNac', 'estadoCivil', 'defuncion'], motivos: ['Escritura pública', 'Poder notarial'] },
+  { id: 'CV-2025-0211', entidad: 'Municipalidad Demo', finalidad: 'Registro de beneficiarios de programas sociales', vence: '2026-12-17', campos: ['nombres', 'apellidos', 'domicilio'], motivos: ['Empadronamiento de beneficiarios'] }
+];
+const ADMIN_CONV = 'CV-2025-0148';
+const NOTIF = { anpd: 'ANPD', titulares: 'Titulares afectados', fiscalia: 'Fiscalía' };
+const NAV = {
+  entidad: [['cuenta', 'Mi cuenta'], ['consulta', 'Consulta al RUIPN'], ['historial', 'Historial de consultas']],
+  admin: [['solicitar', 'Solicitar acceso'], ['entidadCuentas', 'Cuentas y solicitudes']],
+  oti: [['bandeja', 'Bandeja de solicitudes'], ['cuentas', 'Gestión de cuentas']],
+  soc: [['alertas', 'Alertas de consulta'], ['incidentes', 'Incidentes']],
+  oci: [['fiscal', 'Fiscalización']]
+};
+const NAVT = { entidad: 'Entidad con convenio', admin: 'Administración de la entidad', oti: 'OTI · Accesos', soc: 'SOC · Monitoreo', oci: 'OCI · Control' };
+
+function seed() {
+  const s = {
+    now: at(2026, 12, 5, 10, 30), view: 'inicio', who: null,
+    login: { cuenta: null, paso: 'clave', intentos: 0, error: '' },
+    cuentas: [
+      { id: 'CA-00512', usuario: 'lucia.torres', nombre: 'Lucía Torres', cargo: 'Analista de apertura de cuentas', conv: 'CV-2025-0148', perfil: ['nombres', 'apellidos', 'fechaNac', 'caducidad', 'defuncion'], vence: '2027-06-30', estado: 'Activa', creada: at(2025, 7, 1, 9, 0), codigo: '482913', token: null, bloqueo: 0, motivo: '', avisado: false },
+      { id: 'CA-00648', usuario: 'r.quispe', nombre: 'Raúl Quispe', cargo: 'Promotor social', conv: 'CV-2025-0211', perfil: ['nombres', 'apellidos', 'domicilio'], vence: '2026-12-17', estado: 'Activa', creada: at(2025, 12, 18, 9, 0), codigo: '307518', token: null, bloqueo: 0, motivo: '', avisado: false },
+      { id: 'CA-00731', usuario: 'm.salas', nombre: 'Mónica Salas', cargo: 'Asistente notarial', conv: 'CV-2024-0093', perfil: ['nombres', 'apellidos', 'fechaNac', 'estadoCivil', 'defuncion'], vence: '2027-03-31', estado: 'Suspendida', creada: at(2025, 4, 2, 9, 0), codigo: '550291', token: null, bloqueo: 0, motivo: 'Incidente INC-0042', avisado: false }
+    ],
+    solicitudes: [
+      { id: 'SOL-ACC-031', tipo: 'Alta', conv: 'CV-2025-0148', nombre: 'Martín Ríos', usuario: 'm.rios', cargo: 'Analista de créditos', correo: 'm.rios@bancoejemplo.test', campos: ['nombres', 'apellidos', 'fechaNac', 'caducidad'], venceSol: '2028-01-31', just: 'Verificar la identidad de quienes solicitan un crédito en la agencia Centro.', estado: 'Pendiente', t: at(2026, 12, 4, 16, 10), por: 'Carlos Vega' }
+    ],
+    consultas: [], avisos: [], intentosCampo: {},
+    alertas: [
+      { id: 'ALR-0390', cuenta: 'CA-00648', regla: 'Consulta fuera de horario', det: 'Consulta a las 03:12', sev: 'Media', estado: 'Nueva', t: at(2026, 12, 5, 3, 12), just: '', inc: null },
+      { id: 'ALR-0388', cuenta: 'CA-00731', regla: 'DNIs correlativos', det: '20 DNIs consecutivos en 5 minutos', sev: 'Alta', estado: 'Confirmada', t: at(2026, 12, 4, 18, 5), just: 'Las consultas no corresponden a escrituras registradas en la notaría.', inc: 'INC-0042' },
+      { id: 'ALR-0385', cuenta: 'CA-00512', regla: 'Más de 30 consultas en 10 minutos', det: '38 consultas entre 11:48 y 11:58', sev: 'Alta', estado: 'Descartada', t: at(2026, 12, 3, 11, 58), just: 'Campaña de apertura masiva en la agencia San Isidro, autorizada por el banco.', inc: null }
+    ],
+    incidentes: [
+      { id: 'INC-0042', alerta: 'ALR-0388', cuenta: 'CA-00731', clasif: 'Uso indebido presunto', sev: 'Alta', t: at(2026, 12, 4, 18, 17), clasT: at(2026, 12, 4, 18, 20), evid: 20, hash: hash('INC-0042'), notif: { anpd: at(2026, 12, 4, 19, 5), titulares: at(2026, 12, 5, 9, 30), fiscalia: null }, estado: 'Notificando', resultado: null, cierreT: null,
+        log: [[at(2026, 12, 4, 18, 5), 'Alerta ALR-0388 generada por la regla «DNIs correlativos»'], [at(2026, 12, 4, 18, 17), 'SOC confirma la alerta y abre INC-0042'], [at(2026, 12, 4, 18, 20), 'Clasificado como uso indebido presunto · credencial CA-00731 suspendida y evidencia preservada'], [at(2026, 12, 4, 19, 5), 'Notificación enviada a la ANPD'], [at(2026, 12, 5, 9, 30), 'Notificación enviada a los titulares afectados']] }
+    ],
+    seq: { alerta: 391, incidente: 43, consulta: 88200, solicitud: 32, cuenta: 803 },
+    ui: { selSol: null, selAlerta: 'ALR-0390', selInc: 'INC-0042', result: null, form: null, modal: null, fEnt: '', fUsr: '', panel: false, confirm: null }
+  };
+  const add = (cuenta, dni, motivo, ref, t) => s.consultas.push({ id: 'CON-' + (s.seq.consulta++), cuenta, dni, motivo, ref, t, resultado: 'Atendida' });
+  for (let i = 0; i < 38; i++) add('CA-00512', Object.keys(RUIPN)[i % 5], 'Apertura de cuenta de ahorros', 'SOL-2026-0039' + pad(i), at(2026, 12, 3, 11, 48) + i * 15000);
+  for (let i = 0; i < 20; i++) add('CA-00731', String(60708090 + i), 'Escritura pública', 'ESC-2026-' + (300 + i), at(2026, 12, 4, 18, 0) + i * 15000);
+  add('CA-00648', '40506070', 'Empadronamiento de beneficiarios', 'EMP-2026-1180', at(2026, 12, 5, 3, 12));
+  add('CA-00512', '10203040', 'Apertura de cuenta de ahorros', 'SOL-2026-004497', at(2026, 12, 5, 9, 40));
+  add('CA-00512', '20304050', 'Solicitud de crédito', 'SOL-2026-004501', at(2026, 12, 5, 9, 58));
+  add('CA-00512', '30405060', 'Apertura de cuenta de ahorros', 'SOL-2026-004509', at(2026, 12, 5, 10, 15));
+  return s;
+}
+let S = seed();
+
+const byId = id => S.cuentas.find(c => c.id === id);
+const convById = id => CONV.find(c => c.id === id);
+const convOf = c => convById(c.conv);
+const solById = id => S.solicitudes.find(x => x.id === id);
+const alertById = id => S.alertas.find(x => x.id === id);
+const incById = id => S.incidentes.find(x => x.id === id);
+const dias = c => Math.ceil((endOf(c.vence) - S.now) / DAY);
+const incAbierto = id => S.incidentes.find(i => i.cuenta === id && i.estado !== 'Cerrado');
+const actual = () => S.who && S.who.cuenta ? byId(S.who.cuenta) : null;
+const badge = (t, k) => '<span class="b b-' + k + '">' + esc(t) + '</span>';
+function estadoBadge(c) {
+  if (c.estado === 'Activa') return dias(c) <= 15 ? badge('Activa · por vencer', 'warn') : badge('Activa', 'ok');
+  if (c.estado === 'PendienteActivacion') return badge('Pendiente de activación', 'info');
+  if (c.estado === 'Suspendida') return badge('Suspendida', 'bad');
+  return badge('Desactivada', 'mut');
+}
+const sevBadge = s => badge(s, s === 'Alta' ? 'bad' : s === 'Media' ? 'warn' : 'mut');
+const aBadge = s => badge(s, s === 'Nueva' ? 'info' : s === 'En análisis' ? 'warn' : s === 'Confirmada' ? 'bad' : 'mut');
+const lockSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
+const checkSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
+
+function toast(t, r) { const el = $('#toast'); el.textContent = t; el.className = r ? 'r' : ''; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { el.hidden = true; }, 4200); }
+function aviso(cuenta, txt) { S.avisos.unshift({ cuenta, t: S.now, txt }); }
+
+function tick() {
+  for (const c of S.cuentas) {
+    if (c.estado === 'PendienteActivacion' && S.now - c.creada > 30 * DAY) { c.estado = 'Desactivada'; c.motivo = 'No se activó en 30 días'; aviso(c.id, 'Tu cuenta se anuló porque no se activó en 30 días.'); continue; }
+    if ((c.estado === 'Activa' || c.estado === 'Suspendida') && S.now > endOf(c.vence)) { c.estado = 'Desactivada'; c.motivo = 'Vencimiento de la vigencia (desactivación automática)'; aviso(c.id, 'Tu cuenta se desactivó automáticamente al vencer su vigencia.'); continue; }
+    if (c.estado === 'Activa' && !c.avisado && dias(c) <= 15) { c.avisado = true; aviso(c.id, 'Tu cuenta vence el ' + fmtD(c.vence) + ' (en ' + dias(c) + ' días). Coordina la renovación con el administrador de tu entidad.'); }
+  }
+}
+
+function crearAlerta(c, regla, det, sev) {
+  if (S.alertas.some(a => a.cuenta === c.id && a.regla === regla && (a.estado === 'Nueva' || a.estado === 'En análisis'))) return null;
+  const a = { id: 'ALR-' + pad(S.seq.alerta++, 4), cuenta: c.id, regla, det, sev, estado: 'Nueva', t: S.now, just: '', inc: null };
+  S.alertas.unshift(a);
+  S.ui.selAlerta = a.id;
+  return a;
+}
+function detectar(c) {
+  const mine = S.consultas.filter(q => q.cuenta === c.id);
+  const last = mine[mine.length - 1];
+  if (!last) return;
+  const win = mine.filter(q => q.t > last.t - 10 * MIN);
+  if (win.length > 30) crearAlerta(c, 'Más de 30 consultas en 10 minutos', win.length + ' consultas en los últimos 10 minutos', 'Alta');
+  const h = new Date(last.t).getHours();
+  if (h < 6 || h >= 22) crearAlerta(c, 'Consulta fuera de horario', 'Consulta a las ' + hm(last.t), 'Media');
+  const l5 = mine.slice(-5).map(q => +q.dni);
+  if (l5.length === 5 && l5.every((v, i) => i === 0 || v === l5[i - 1] + 1)) crearAlerta(c, 'DNIs correlativos', '5 DNIs consecutivos seguidos', 'Alta');
+}
+
+function informe(inc) {
+  const c = byId(inc.cuenta), cv = convOf(c), a = alertById(inc.alerta);
+  const dl = inc.clasT + 48 * HOUR;
+  const ult = Math.max(...Object.values(inc.notif));
+  return '<p><b>' + inc.id + '</b> · ' + esc(cv.entidad) + ' · usuario ' + esc(c.usuario) + '</p>' +
+    '<h4>Resumen</h4><p>La alerta ' + a.id + ' («' + esc(a.regla) + '») fue confirmada por el SOC el ' + fmt(inc.t) + '. El incidente se clasificó como ' + esc(inc.clasif.toLowerCase()) + ' y la credencial ' + c.id + ' se suspendió de inmediato.</p>' +
+    '<h4>Evidencia preservada</h4><p>' + inc.evid + ' registros de consulta · huella de integridad ' + inc.hash.slice(0, 8) + '…' + inc.hash.slice(-6) + '</p>' +
+    '<h4>Notificaciones</h4><ul>' + Object.keys(NOTIF).map(k => '<li>' + NOTIF[k] + ': ' + fmt(inc.notif[k]) + '</li>').join('') + '</ul><p>' + (ult <= dl ? 'Las tres notificaciones se enviaron dentro del plazo de 48 horas.' : 'Al menos una notificación se envió fuera del plazo de 48 horas.') + '</p>' +
+    '<h4>Decisión</h4><p>' + (inc.resultado === 'sin' ? 'Sin uso indebido: la cuenta se rehabilitó.' : 'Uso indebido confirmado: la cuenta se desactivó.') + '</p>' +
+    '<h4>Recomendaciones</h4><ul><li>Revisar con ' + esc(cv.entidad) + ' la designación y capacitación de sus usuarios.</li><li>Evaluar el umbral de la regla «' + esc(a.regla) + '» según los falsos positivos del periodo.</li></ul>' +
+    '<h4>Cronología</h4><ul>' + inc.log.map(l => '<li>' + fmt(l[0]) + ' · ' + esc(l[1]) + '</li>').join('') + '</ul>';
+}
+function informeOCI() {
+  const rows = CONV.map(cv => {
+    const cs = S.cuentas.filter(c => c.conv === cv.id), ids = cs.map(c => c.id);
+    const al = S.alertas.filter(a => ids.includes(a.cuenta));
+    return '<tr><td>' + esc(cv.entidad) + '<small>' + cv.id + ' · vence ' + fmtD(cv.vence) + '</small></td><td>' + cs.filter(c => c.estado === 'Activa').length + ' / ' + cs.length + '</td><td>' + S.consultas.filter(q => ids.includes(q.cuenta)).length + '</td><td>' + al.filter(a => a.estado === 'Confirmada').length + ' / ' + al.filter(a => a.estado === 'Descartada').length + '</td><td>' + S.incidentes.filter(i => ids.includes(i.cuenta)).length + '</td></tr>';
+  }).join('');
+  return '<p>Corte al ' + fmt(S.now) + '. Resumen por entidad con convenio.</p><div class="scroll"><table><thead><tr><th>Entidad</th><th>Cuentas activas</th><th>Consultas</th><th>Alertas conf. / desc.</th><th>Incidentes</th></tr></thead><tbody>' + rows + '</tbody></table></div><h4>Observaciones</h4><ul><li>Toda consulta registrada conserva usuario, fecha, DNI, motivo y referencia.</li><li>' + S.alertas.filter(a => a.estado === 'Nueva' || a.estado === 'En análisis').length + ' alertas siguen abiertas a la fecha de corte.</li></ul>';
+}
+
+/* ---------- vistas ---------- */
+function header() {
+  let who = '';
+  if (S.who) {
+    const c = actual();
+    const t = { admin: ['Carlos Vega', 'Administrador · Banco Ejemplo S.A.'], oti: ['Analista de accesos', 'OTI · RENIEC'], soc: ['Analista de seguridad', 'SOC · RENIEC'], oci: ['Auditor', 'OCI · RENIEC'] }[S.who.rol] || [c.nombre, convOf(c).entidad];
+    who = '<div class="who"><span><strong>' + esc(t[0]) + '</strong>' + esc(t[1]) + '</span><button type="button" class="btn btn-s" data-a="salir">Cambiar de perfil</button></div>';
+  } else if (S.view !== 'inicio') who = '<div class="who"><button type="button" class="btn btn-s" data-a="salir">Volver a perfiles</button></div>';
+  return '<header class="top"><div class="brand"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"></path><circle cx="12" cy="10.5" r="2.2"></circle><path d="M12 12.7V16"></path></svg><div><b>SGAC</b><small>Sistema de Gestión de Accesos y Credenciales</small></div><span class="pill">Prototipo académico</span></div>' + who + '</header>';
+}
+
+function vInicio() {
+  const cards = S.cuentas.map(c => {
+    const cv = convOf(c);
+    const act = c.estado === 'PendienteActivacion' ? '<button type="button" class="btn btn-p btn-s" data-a="entrar" data-rol="activar" data-id="' + c.id + '">Activar cuenta</button>' : '<button type="button" class="btn btn-s" data-a="entrar" data-rol="entidad" data-id="' + c.id + '">Iniciar sesión</button>';
+    return '<div class="role"><div class="row"><b>' + esc(c.nombre) + '</b>' + estadoBadge(c) + '</div><p>' + esc(c.cargo) + ' · ' + esc(cv.entidad) + '</p>' + act + '</div>';
+  }).join('');
+  const pend = S.solicitudes.filter(x => x.tipo === 'Alta' && x.estado === 'Pendiente').map(x => '<div class="role"><div class="row"><b>' + esc(x.nombre) + '</b>' + badge('Solicitud en evaluación', 'mut') + '</div><p>' + esc(x.cargo) + ' · ' + esc(convById(x.conv).entidad) + '. Podrá activar su cuenta cuando la OTI apruebe la solicitud.</p></div>').join('');
+  const staff = [['admin', 'Carlos Vega', 'Administrador de la entidad · Banco Ejemplo S.A. Pide y da de baja cuentas de su personal.'], ['oti', 'Analista de accesos · OTI', 'Evalúa solicitudes, asigna el perfil mínimo y gestiona las cuentas.'], ['soc', 'Analista de seguridad · SOC', 'Analiza alertas de consulta y conduce los incidentes.'], ['oci', 'Auditor · OCI', 'Fiscaliza cuentas, consultas e incidentes.']]
+    .map(r => '<div class="role"><b>' + r[1] + '</b><p>' + r[2] + '</p><button type="button" class="btn btn-s" data-a="entrar" data-rol="' + r[0] + '">Entrar</button></div>').join('');
+  return '<main class="main" style="padding-left:max(28px,env(safe-area-inset-left,0px))"><div><h1>¿Con qué perfil quieres entrar?</h1><p class="sub">Cada perfil muestra lo que ve ese actor del sistema. Los datos son ficticios. Usa el panel de pruebas para simular intentos fallidos, patrones anómalos o el paso del tiempo.</p></div>' +
+    '<p class="grp">Usuarios de entidades con convenio</p><div class="roles">' + cards + pend + '</div>' +
+    '<p class="grp">Entidad y RENIEC</p><div class="roles">' + staff + '</div><p class="foot">Reloj del sistema: ' + fmt(S.now) + '</p></main>';
+}
+
+function vLogin() {
+  const c = byId(S.login.cuenta), cv = convOf(c), L = S.login;
+  const err = L.error ? '<div class="err" role="alert">' + esc(L.error) + '</div>' : '';
+  if (L.paso === 'bloqueo') {
+    const rest = c.bloqueo - S.now;
+    return '<div class="center"><div class="card"><div class="lockico">' + lockSvg.replace('width="14" height="14"', 'width="26" height="26"') + '</div><h1 style="font-size:24px">Acceso bloqueado temporalmente</h1><p class="sub" style="margin:0">Se superaron los 3 intentos de verificación en dos pasos. Los intentos quedaron registrados en la cuenta ' + c.id + '.</p>' +
+      (rest > 0 ? '<div class="note">Se desbloquea a las ' + hm(c.bloqueo) + ' (en ' + Math.ceil(rest / MIN) + ' min). La OTI también puede desbloquearla.</div><button type="button" class="btn btn-p" data-a="esperar">Esperar 15 minutos (simulación)</button>' : '<div class="note">El bloqueo ya terminó.</div><button type="button" class="btn btn-p" data-a="reintentar">Volver a iniciar sesión</button>') + '</div></div>';
+  }
+  if (L.paso === '2fa') {
+    return '<div class="center"><form class="card" data-f="codigo"><h1 style="font-size:24px">Verificación en dos pasos</h1><p class="sub" style="margin:0">Ingresa el código de 6 dígitos que muestra tu app autenticadora.</p>' + err +
+      '<div class="fld"><label for="l-cod">Código</label><input type="text" id="l-cod" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><span class="hint">Código de prueba: ' + c.codigo + ' · intentos usados: ' + L.intentos + ' de 3</span></div><button class="btn btn-p">Verificar</button></form></div>';
+  }
+  return '<div class="center"><form class="card" data-f="clave"><h1 style="font-size:24px">Iniciar sesión</h1><p class="sub" style="margin:0">' + esc(cv.entidad) + ' · convenio ' + cv.id + '</p>' + err +
+    '<div class="fld"><label for="l-usr">Usuario</label><input type="text" id="l-usr" value="' + esc(c.usuario) + '" readonly></div>' +
+    '<div class="fld"><label for="l-pw">Contraseña</label><input type="password" id="l-pw"><span class="hint">Contraseña de prueba: ' + (c.clave ? 'la que creaste al activar la cuenta' : 'demo') + '</span></div><button class="btn btn-p">Ingresar</button></form></div>';
+}
+
+function qr(seedTxt) {
+  let x = parseInt(hash(seedTxt).slice(0, 8), 16) || 7, cells = '';
+  for (let r = 0; r < 13; r++) for (let k = 0; k < 13; k++) {
+    const corner = (r < 4 && k < 4) || (r < 4 && k > 8) || (r > 8 && k < 4);
+    let on;
+    if (corner) { const rr = r > 8 ? r - 9 : r, kk = k > 8 ? k - 9 : k; on = rr === 0 || rr === 3 || kk === 0 || kk === 3 || (rr > 0 && rr < 3 && kk > 0 && kk < 3); }
+    else { x = x * 16807 % 2147483647; on = x % 2 === 0; }
+    cells += '<span' + (on ? '' : ' class="o"') + '></span>';
+  }
+  return '<div class="qr" role="img" aria-label="Código para la app autenticadora (ilustrativo)">' + cells + '</div>';
+}
+function vActivar() {
+  const c = byId(S.login.cuenta), cv = convOf(c);
+  const err = S.login.error ? '<div class="err" role="alert">' + esc(S.login.error) + '</div>' : '';
+  return '<div class="center"><form class="card" data-f="activar" style="width:min(520px,100%)"><h1 style="font-size:24px">Activar tu cuenta</h1><p class="sub" style="margin:0">' + esc(c.nombre) + ' · ' + esc(cv.entidad) + ' · cuenta ' + c.id + ' vigente hasta ' + fmtD(c.vence) + '</p>' + err +
+    '<div class="fld"><label for="a-tok">Código de activación</label><input type="text" id="a-tok"><span class="hint">Llegó al correo institucional. Código de prueba: ' + esc(c.token) + '</span></div>' +
+    '<div class="form"><div class="fld"><label for="a-p1">Nueva contraseña</label><input type="password" id="a-p1"></div><div class="fld"><label for="a-p2">Repetir contraseña</label><input type="password" id="a-p2"></div></div>' +
+    '<p class="lbl" style="margin:4px 0 0">Registra el doble factor</p><div class="row" style="align-items:flex-start">' + qr(c.id) + '<div class="fld" style="flex:1 1 180px"><span class="hint">Escanea el código con tu app autenticadora y escribe el código de 6 dígitos que aparece.</span><label for="a-cod">Código de la app</label><input type="text" id="a-cod" inputmode="numeric" maxlength="6"><span class="hint">Código de prueba: ' + c.codigo + '</span></div></div>' +
+    '<button class="btn btn-p">Activar cuenta</button></form></div>';
+}
+
+function shell(content) {
+  const r = S.who.rol;
+  const nav = NAV[r].map(n => '<a href="#" class="' + (S.view === n[0] ? 'on' : '') + '" data-a="ir" data-v="' + n[0] + '">' + n[1] + '</a>').join('');
+  return '<div class="shell"><nav class="nav" aria-label="Menú"><h3>' + NAVT[r] + '</h3>' + nav + '</nav><main class="main">' + content + '</main></div>';
+}
+
+function vCuenta() {
+  const c = actual(), cv = convOf(c), d = dias(c);
+  const banner = c.estado === 'Activa' && d <= 15 ? '<div class="warnbar">Tu cuenta vence el ' + fmtD(c.vence) + ', en ' + d + ' días. Si el convenio se renueva, el administrador de tu entidad debe pedir la renovación.</div>' : '';
+  const off = c.estado !== 'Activa' ? '<div class="err">' + (c.estado === 'Suspendida' ? 'Tu cuenta está suspendida: ' : 'Tu cuenta está desactivada: ') + esc(c.motivo) + '. No puedes hacer consultas.</div>' : '';
+  const ciclo = [['PendienteActivacion', 'Pendiente de activación'], ['Activa', 'Activa'], ['Suspendida', 'Suspendida'], ['Desactivada', 'Desactivada']].map(e => '<span class="' + (c.estado === e[0] ? 'on' : '') + '">' + e[1] + '</span>').join('<em>→</em>');
+  const avisos = S.avisos.filter(a => a.cuenta === c.id);
+  return '<div><h1>Mi cuenta</h1><p class="sub">' + esc(c.nombre) + ' · ' + esc(c.cargo) + '</p></div>' + banner + off +
+    '<div class="kpis"><div class="kpi"><span>Estado</span><b>' + estadoBadge(c) + '</b><small>Cuenta ' + c.id + '</small></div><div class="kpi"><span>Convenio</span><b>' + cv.id + '</b><small>' + esc(cv.finalidad) + '</small></div><div class="kpi"><span>Vigencia</span><b>' + fmtD(c.vence) + '</b><small>' + (d > 0 ? 'Quedan ' + d + ' días' : 'Vencida') + '</small></div><div class="kpi"><span>Doble factor</span><b style="color:var(--ok)">Activo</b><small>App autenticadora</small></div></div>' +
+    '<div class="two"><section class="box"><h2>Campos que autoriza tu perfil</h2><div class="chips">' + Object.keys(FIELDS).map(f => c.perfil.includes(f) ? '<span class="chip okc">' + FIELDS[f] + '</span>' : '<span class="chip" style="color:var(--mut)">' + lockSvg + FIELDS[f] + '</span>').join('') + '</div><p class="hint" style="margin:0">El perfil sale del convenio: solo los campos que su finalidad justifica.</p></section>' +
+    '<section class="box"><h2>Ciclo de vida de la cuenta</h2><div class="cycle">' + ciclo + '</div><p class="hint" style="margin:0">Suspendida es temporal: la cuenta vuelve a Activa si el incidente se cierra sin uso indebido.</p></section></div>' +
+    '<section class="box"><h2>Avisos recibidos</h2>' + (avisos.length ? '<ul class="log">' + avisos.map(a => '<li><time>' + fmt(a.t) + '</time><span>' + esc(a.txt) + '</span></li>').join('') + '</ul>' : '<p class="hint" style="margin:0">Sin avisos por ahora.</p>') + '</section>';
+}
+
+function vConsulta() {
+  const c = actual(), cv = convOf(c), F = S.ui.form || { dni: '', motivo: '', ref: '' }, R = S.ui.result;
+  const hoy = S.consultas.filter(q => q.cuenta === c.id && new Date(q.t).toDateString() === new Date(S.now).toDateString()).length;
+  let res = '';
+  if (R && R.error) res = '<div class="err" role="alert">' + esc(R.error) + '</div>';
+  else if (R) {
+    const p = R.p;
+    res = '<section class="box flush"><div class="boxhead"><h2>Resultado · DNI ' + esc(R.dni) + '</h2>' + (p ? badge('Consulta conforme', 'ok') : badge('Sin coincidencia en el padrón de prueba', 'mut')) + '</div>' +
+      (p ? '<div class="fields">' + c.perfil.map(f => '<div><span>' + FIELDS[f] + '</span><b>' + esc(p[f]) + '</b></div>').join('') + '</div>' : '') +
+      '<div style="padding:16px 20px;background:var(--soft);display:flex;flex-direction:column;gap:10px">' +
+      (p ? '<span class="lbl">No autorizados por el convenio</span><div class="chips">' + Object.keys(FIELDS).filter(f => !c.perfil.includes(f)).map(f => '<button type="button" class="chip lock" data-a="campo" data-f="' + f + '">' + lockSvg + FIELDS[f] + '</button>').join('') + '</div>' : '') +
+      '<span class="hint">Consulta registrada el ' + fmt(R.q.t) + ' · ' + R.q.id + ' · motivo y referencia guardados</span></div></section>';
+  }
+  const mine = S.consultas.filter(q => q.cuenta === c.id).slice(-5).reverse();
+  return '<div><h1>Consulta al RUIPN</h1><p class="sub">Solo verás los campos que autoriza el convenio de tu entidad. Cada consulta queda registrada con su motivo.</p></div>' +
+    '<div class="kpis"><div class="kpi"><span>Estado de la cuenta</span><b>' + estadoBadge(c) + '</b><small>Hasta el ' + fmtD(c.vence) + '</small></div><div class="kpi"><span>Convenio</span><b>' + cv.id + '</b><small>' + esc(cv.finalidad) + '</small></div><div class="kpi"><span>Consultas de hoy</span><b>' + hoy + '</b><small>Reloj: ' + fmt(S.now) + '</small></div></div>' +
+    '<div class="split"><div style="display:flex;flex-direction:column;gap:18px">' +
+    '<form class="box" data-f="consultar"><div class="form"><div class="fld"><label for="q-dni">DNI a consultar</label><input type="text" id="q-dni" inputmode="numeric" maxlength="8" value="' + esc(F.dni) + '"></div>' +
+    '<div class="fld"><label for="q-mot">Motivo</label><select id="q-mot"><option value="">Elige el motivo</option>' + cv.motivos.map(m => '<option' + (F.motivo === m ? ' selected' : '') + '>' + esc(m) + '</option>').join('') + '</select></div>' +
+    '<div class="fld"><label for="q-ref">N.º de referencia</label><input type="text" id="q-ref" value="' + esc(F.ref) + '" placeholder="Ej. SOL-2026-004512"></div>' +
+    '<button class="btn btn-p">Consultar</button></div><div class="row"><span class="hint">DNIs de prueba:</span>' + Object.keys(RUIPN).map(d => '<button type="button" class="chip pick" data-a="fill" data-d="' + d + '">' + d + '</button>').join('') + '</div></form>' + res + '</div>' +
+    '<aside class="box"><h2>Mis últimas consultas</h2><ul class="log">' + mine.map(q => '<li><time>' + fmt(q.t) + '</time><span>DNI ' + esc(q.dni) + '<br><span class="hint">' + esc(q.ref) + '</span></span></li>').join('') + '</ul><a href="#" data-a="ir" data-v="historial">Ver historial completo</a></aside></div>';
+}
+
+function vHistorial() {
+  const c = actual();
+  const rows = S.consultas.filter(q => q.cuenta === c.id).slice().reverse().map(q => '<tr><td>' + fmt(q.t) + '</td><td>' + esc(q.dni) + '</td><td>' + esc(q.motivo) + '<small>' + esc(q.ref) + '</small></td><td>' + esc(q.id) + '</td><td>' + esc(q.resultado) + '</td></tr>').join('');
+  return '<div><h1>Historial de consultas</h1><p class="sub">Todas tus consultas quedan registradas: el SOC y el OCI pueden revisarlas.</p></div><section class="box flush"><div class="scroll"><table><thead><tr><th>Fecha</th><th>DNI</th><th>Motivo</th><th>Registro</th><th>Resultado</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+}
+
+function vSolicitar() {
+  const cv = convById(ADMIN_CONV);
+  return '<div><h1>Solicitar acceso para un usuario</h1><p class="sub">La OTI de RENIEC evaluará la solicitud. Solo puedes pedir campos que cubre el convenio ' + cv.id + ' (' + esc(cv.finalidad.toLowerCase()) + ').</p></div>' +
+    '<form class="box" data-f="solicitar"><div class="form"><div class="fld"><label for="s-nom">Nombre completo</label><input type="text" id="s-nom" value="Paola Núñez"></div><div class="fld"><label for="s-usr">Usuario</label><input type="text" id="s-usr" value="p.nunez"></div><div class="fld"><label for="s-car">Cargo</label><input type="text" id="s-car" value="Ejecutiva de servicios"></div><div class="fld"><label for="s-cor">Correo institucional</label><input type="text" id="s-cor" value="p.nunez@bancoejemplo.test"></div></div>' +
+    '<div class="fld"><span class="lbl">Campos del perfil</span><div class="chips">' + Object.keys(FIELDS).map(f => cv.campos.includes(f) ? '<label class="chip"><input type="checkbox" name="s-campo" value="' + f + '" checked> ' + FIELDS[f] + '</label>' : '<span class="chip" style="color:var(--mut)" title="No cubierto por el convenio">' + lockSvg + FIELDS[f] + '</span>').join('') + '</div><span class="hint">Los campos con candado no están cubiertos por el convenio.</span></div>' +
+    '<div class="form"><div class="fld"><label for="s-ven">Vigencia solicitada hasta</label><input type="date" id="s-ven" value="2028-03-31"><span class="hint">El convenio vence el ' + fmtD(cv.vence) + '.</span></div><div class="fld" style="grid-column:span 2"><label for="s-jus">Justificación</label><textarea id="s-jus">Verificar la identidad de clientes en la apertura de cuentas de la agencia Miraflores.</textarea></div></div><div class="row"><button class="btn btn-p">Enviar solicitud</button><span class="hint">Valores de ejemplo: puedes editarlos.</span></div></form>';
+}
+function vEntCuentas() {
+  const cs = S.cuentas.filter(c => c.conv === ADMIN_CONV);
+  const sols = S.solicitudes.filter(x => x.conv === ADMIN_CONV);
+  const sb = s => badge(s, s === 'Pendiente' ? 'warn' : s === 'Aprobada' ? 'ok' : 'mut');
+  return '<div><h1>Cuentas y solicitudes</h1><p class="sub">Personal de Banco Ejemplo S.A. con acceso al RUIPN.</p></div>' +
+    '<section class="box flush"><div class="boxhead"><h2>Cuentas</h2></div><div class="scroll"><table><thead><tr><th>Usuario</th><th>Estado</th><th>Vigencia</th><th></th></tr></thead><tbody>' + cs.map(c => '<tr><td>' + esc(c.nombre) + '<small>' + esc(c.usuario) + ' · ' + c.id + '</small></td><td>' + estadoBadge(c) + '</td><td>' + fmtD(c.vence) + '</td><td>' + (c.estado === 'Activa' ? '<button type="button" class="btn btn-s" data-a="baja" data-id="' + c.id + '">Solicitar baja</button>' : '') + '</td></tr>').join('') + '</tbody></table></div></section>' +
+    '<section class="box flush"><div class="boxhead"><h2>Solicitudes enviadas</h2></div><div class="scroll"><table><thead><tr><th>Solicitud</th><th>Tipo</th><th>Estado</th><th>Resultado</th></tr></thead><tbody>' + sols.map(x => '<tr><td>' + x.id + '<small>' + esc(x.nombre) + ' · ' + fmt(x.t) + '</small></td><td>' + x.tipo + '</td><td>' + sb(x.estado) + '</td><td>' + (x.estado === 'Aprobada' && x.tipo === 'Alta' ? 'Cuenta ' + x.cuentaId + ' hasta ' + fmtD(x.venceApl) : x.estado === 'Rechazada' ? esc(x.motivo) : x.estado === 'Aprobada' ? 'Cuenta desactivada' : 'En evaluación por la OTI') + '</td></tr>').join('') + '</tbody></table></div></section>';
+}
+
+function vBandeja() {
+  const list = S.solicitudes.slice().sort((a, b) => (a.estado === 'Pendiente' ? 0 : 1) - (b.estado === 'Pendiente' ? 0 : 1));
+  const sel = solById(S.ui.selSol) || list.find(x => x.estado === 'Pendiente') || list[0];
+  const sb = s => badge(s, s === 'Pendiente' ? 'warn' : s === 'Aprobada' ? 'ok' : 'mut');
+  const rows = list.map(x => '<tr class="click' + (sel && x.id === sel.id ? ' sel' : '') + '" data-a="selSol" data-id="' + x.id + '"><td>' + x.id + '<small>' + fmt(x.t) + '</small></td><td>' + esc(convById(x.conv).entidad) + '<small>' + esc(x.nombre) + '</small></td><td>' + x.tipo + '</td><td>' + sb(x.estado) + '</td></tr>').join('');
+  let det = '<aside class="box"><p class="hint">Sin solicitudes.</p></aside>';
+  if (sel) {
+    const cv = convById(sel.conv);
+    if (sel.tipo === 'Baja') {
+      det = '<aside class="box"><div class="row" style="justify-content:space-between"><h2>' + sel.id + ' · baja</h2>' + sb(sel.estado) + '</div><div class="kv"><span>Cuenta</span><b>' + sel.cuenta + '</b></div><div class="kv"><span>Usuario</span><b>' + esc(sel.nombre) + '</b></div><div class="kv"><span>Entidad</span><b>' + esc(cv.entidad) + '</b></div><div class="note">' + esc(sel.just) + '</div>' + (sel.estado === 'Pendiente' ? '<div class="row"><button type="button" class="btn btn-d" data-a="aprobar" data-id="' + sel.id + '">Aprobar baja y desactivar</button></div>' : '') + '</aside>';
+    } else {
+      const clip = sel.venceSol > cv.vence;
+      const pend = sel.estado === 'Pendiente';
+      det = '<aside class="box"><div class="row" style="justify-content:space-between"><h2>' + sel.id + '</h2>' + sb(sel.estado) + '</div>' +
+        '<div class="kv"><span>Usuario</span><b>' + esc(sel.nombre) + ' (' + esc(sel.usuario) + ')</b></div><div class="kv"><span>Cargo</span><b>' + esc(sel.cargo) + '</b></div><div class="kv"><span>Entidad</span><b>' + esc(cv.entidad) + '</b></div><div class="kv"><span>Convenio</span><b>' + cv.id + ' · vence ' + fmtD(cv.vence) + '</b></div><div class="kv"><span>Pedido por</span><b>' + esc(sel.por) + '</b></div>' +
+        '<div class="note">' + esc(sel.just) + '</div>' +
+        '<div class="fld"><span class="lbl">Perfil mínimo</span><div class="chips">' + Object.keys(FIELDS).map(f => cv.campos.includes(f) ? '<label class="chip"><input type="checkbox" name="o-campo" value="' + f + '"' + (sel.campos.includes(f) ? ' checked' : '') + (pend ? '' : ' disabled') + '> ' + FIELDS[f] + '</label>' : '<span class="chip" style="color:var(--mut)">' + lockSvg + FIELDS[f] + '</span>').join('') + '</div><span class="hint">Desmarca lo que la finalidad no justifique.</span></div>' +
+        '<div class="kv"><span>Vigencia solicitada</span><b>' + fmtD(sel.venceSol) + '</b></div><div class="kv"><span>Vigencia que se aplica</span><b>' + fmtD(clip ? cv.vence : sel.venceSol) + '</b></div>' + (clip ? '<div class="warnbar">Se ajusta al vencimiento del convenio: una cuenta no puede durar más que su convenio.</div>' : '') +
+        (pend ? '<div class="row"><button type="button" class="btn btn-p" data-a="aprobar" data-id="' + sel.id + '">Aprobar y crear cuenta</button></div><div class="fld"><label for="o-mot">Motivo de rechazo</label><textarea id="o-mot" placeholder="Obligatorio para rechazar"></textarea></div><div class="row"><button type="button" class="btn" data-a="rechazar" data-id="' + sel.id + '">Rechazar</button></div>' : sel.estado === 'Aprobada' ? '<div class="note">Cuenta ' + sel.cuentaId + ' creada el ' + fmt(sel.resT) + '. Se envió el enlace de activación al correo del usuario.</div>' : '<div class="note">Rechazada: ' + esc(sel.motivo) + '</div>') + '</aside>';
+    }
+  }
+  return '<div><h1>Bandeja de solicitudes</h1><p class="sub">Solicitudes de alta y baja enviadas por las entidades con convenio.</p></div><div class="split"><section class="box flush"><div class="scroll"><table><thead><tr><th>Solicitud</th><th>Entidad · usuario</th><th>Tipo</th><th>Estado</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' + det + '</div>';
+}
+function vCuentas() {
+  const rows = S.cuentas.map(c => {
+    const acts = [];
+    if (c.estado === 'Activa') acts.push('<button type="button" class="btn btn-s" data-a="suspender" data-id="' + c.id + '">Suspender</button>');
+    if (c.estado === 'Suspendida') acts.push('<button type="button" class="btn btn-s" data-a="rehabilitar" data-id="' + c.id + '">Rehabilitar</button>');
+    if (c.bloqueo > S.now) acts.push('<button type="button" class="btn btn-s" data-a="desbloquear" data-id="' + c.id + '">Desbloquear</button>');
+    if (c.estado !== 'Desactivada') acts.push(S.ui.confirm === c.id ? '<button type="button" class="btn btn-s btn-d" data-a="desactivar" data-id="' + c.id + '">Confirmar desactivación</button>' : '<button type="button" class="btn btn-s" data-a="preDesactivar" data-id="' + c.id + '">Desactivar</button>');
+    const d = dias(c);
+    return '<tr><td>' + esc(c.nombre) + '<small>' + esc(c.usuario) + ' · ' + c.id + '</small></td><td>' + esc(convOf(c).entidad) + '</td><td>' + estadoBadge(c) + (c.motivo ? '<small>' + esc(c.motivo) + '</small>' : '') + (c.bloqueo > S.now ? '<small>Bloqueo hasta ' + hm(c.bloqueo) + '</small>' : '') + '</td><td>' + fmtD(c.vence) + '<small>' + (c.estado === 'Desactivada' ? '—' : d > 0 ? d + ' días' : 'vencida') + '</small></td><td><div class="row">' + acts.join('') + '</div></td></tr>';
+  }).join('');
+  return '<div><h1>Gestión de cuentas</h1><p class="sub">Las cuentas que vencen en 15 días o menos reciben aviso; al vencer se desactivan solas.</p></div><section class="box flush"><div class="scroll"><table><thead><tr><th>Usuario</th><th>Entidad</th><th>Estado</th><th>Vigencia</th><th>Acciones</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+}
+
+function vAlertas() {
+  const A = S.alertas, sel = alertById(S.ui.selAlerta) || A[0];
+  const cnt = s => A.filter(a => a.estado === s).length;
+  const rows = A.map(a => { const c = byId(a.cuenta); return '<tr class="click' + (sel && a.id === sel.id ? ' sel' : '') + '" data-a="selAlerta" data-id="' + a.id + '"><td><b>' + a.id + '</b><small>' + fmt(a.t) + '</small></td><td>' + esc(convOf(c).entidad) + '<small>' + esc(c.usuario) + '</small></td><td>' + esc(a.regla) + '</td><td>' + sevBadge(a.sev) + '</td><td>' + aBadge(a.estado) + '</td></tr>'; }).join('');
+  let det = '';
+  if (sel) {
+    const c = byId(sel.cuenta), open = sel.estado === 'Nueva' || sel.estado === 'En análisis';
+    const prom = Math.round(S.consultas.filter(q => q.cuenta === c.id).length / 5);
+    det = '<aside class="box"><div class="row" style="justify-content:space-between"><h2>' + sel.id + '</h2>' + sevBadge(sel.sev) + '</div>' +
+      '<div class="kv"><span>Usuario</span><b>' + esc(c.nombre) + '</b></div><div class="kv"><span>Cuenta</span><b>' + c.id + ' · ' + esc(c.estado === 'PendienteActivacion' ? 'Pendiente' : c.estado) + '</b></div><div class="kv"><span>Regla</span><b>' + esc(sel.regla) + '</b></div><div class="kv"><span>Detectado</span><b>' + esc(sel.det) + '</b></div><div class="kv"><span>Promedio de la cuenta</span><b>≈ ' + prom + ' consultas al día</b></div>' +
+      (open ? '<div class="fld"><label for="a-clas">Clasificación si se confirma</label><select id="a-clas"><option>Uso indebido presunto</option><option>Acceso no autorizado</option><option>Error operativo</option></select></div><div class="fld"><label for="a-just">Justificación del análisis</label><textarea id="a-just" placeholder="Obligatoria para confirmar o descartar"></textarea></div><div class="row">' + (sel.estado === 'Nueva' ? '<button type="button" class="btn" data-a="analizar" data-id="' + sel.id + '">Tomar en análisis</button>' : '') + '<button type="button" class="btn btn-d" data-a="confirmar" data-id="' + sel.id + '">Confirmar y abrir incidente</button><button type="button" class="btn" data-a="descartar" data-id="' + sel.id + '">Descartar</button></div>'
+        : '<div class="note">' + (sel.estado === 'Confirmada' ? 'Confirmada · ' : 'Descartada · ') + esc(sel.just) + '</div>' + (sel.inc ? '<button type="button" class="btn" data-a="verInc" data-id="' + sel.inc + '">Ver ' + sel.inc + '</button>' : '')) + '</aside>';
+  }
+  return '<div><h1>Alertas de consulta</h1><p class="sub">Consultas que coincidieron con una regla de patrón anómalo. Confirma para abrir un incidente o descarta con justificación.</p></div>' +
+    '<div class="kpis"><div class="kpi"><span>Nuevas</span><b class="big" style="color:var(--bad)">' + cnt('Nueva') + '</b></div><div class="kpi"><span>En análisis</span><b class="big" style="color:var(--warn)">' + cnt('En análisis') + '</b></div><div class="kpi"><span>Incidentes abiertos</span><b class="big">' + S.incidentes.filter(i => i.estado !== 'Cerrado').length + '</b></div><div class="kpi"><span>Descartadas</span><b class="big">' + cnt('Descartada') + '</b></div></div>' +
+    '<div class="split"><section class="box flush"><div class="scroll"><table><thead><tr><th>Alerta</th><th>Entidad · usuario</th><th>Regla</th><th>Severidad</th><th>Estado</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' + det + '</div>';
+}
+
+function vIncidentes() {
+  const I = S.incidentes, inc = incById(S.ui.selInc) || I[0];
+  const tabs = '<div class="row">' + I.map(i => '<button type="button" class="btn btn-s' + (inc && i.id === inc.id ? ' btn-p' : '') + '" data-a="verInc" data-id="' + i.id + '">' + i.id + ' · ' + esc(i.estado) + '</button>').join('') + '</div>';
+  if (!inc) return '<div><h1>Incidentes</h1></div><p class="hint">Sin incidentes.</p>';
+  const c = byId(inc.cuenta), cv = convOf(c), a = alertById(inc.alerta);
+  const done = { Contenido: 3, Notificando: 3, Notificado: 4, Cerrado: 5 }[inc.estado];
+  const steps = ['Registrado', 'Clasificado', 'Contenido', 'Notificado', 'Cerrado con informe'].map((s, i) => '<li class="' + (i < done ? 'done' : i === done ? 'cur' : '') + '"><i>' + (i + 1) + '</i>' + s + '</li>').join('');
+  const dl = inc.clasT + 48 * HOUR, all = Object.values(inc.notif).every(Boolean);
+  const ult = all ? Math.max(...Object.values(inc.notif)) : 0;
+  const clock = all ? '<div class="clock ' + (ult <= dl ? 'done' : 'late') + '"><b>' + (ult <= dl ? 'Completas' : 'Fuera de plazo') + '</b><span>' + (ult <= dl ? 'las tres notificaciones se enviaron dentro de las 48 h' : 'una notificación salió después de las 48 h') + '</span></div>'
+    : dl - S.now > 0 ? '<div class="clock"><b>' + dur(dl - S.now) + '</b><span>restantes · vence ' + fmt(dl) + '</span></div>' : '<div class="clock late"><b>Plazo vencido</b><span>venció el ' + fmt(dl) + '</span></div>';
+  const chk = Object.keys(NOTIF).map(k => '<li><span class="row" style="gap:8px">' + (inc.notif[k] ? '<span style="color:var(--ok)">' + checkSvg + '</span>' : '') + NOTIF[k] + '</span>' + (inc.notif[k] ? '<span class="hint">Enviada ' + fmt(inc.notif[k]) + '</span>' : '<button type="button" class="btn btn-s btn-p" data-a="notificar" data-id="' + inc.id + '" data-k="' + k + '">Enviar ahora</button>') + '</li>').join('');
+  const cierre = inc.estado === 'Cerrado' ? '<div class="note">Cerrado el ' + fmt(inc.cierreT) + ': ' + (inc.resultado === 'sin' ? 'sin uso indebido, cuenta rehabilitada.' : 'uso indebido confirmado, cuenta desactivada.') + '</div><button type="button" class="btn btn-p" data-a="verInforme" data-id="' + inc.id + '">Ver informe post-incidente</button>'
+    : '<p class="hint" style="margin:0">El cierre se habilita cuando las tres notificaciones estén enviadas.</p><div class="fld"><label for="i-res">Conclusión</label><select id="i-res"' + (all ? '' : ' disabled') + '><option value="con">Uso indebido confirmado · desactivar cuenta</option><option value="sin">Sin uso indebido · rehabilitar cuenta</option></select></div><button type="button" class="btn btn-p" data-a="cerrar" data-id="' + inc.id + '"' + (all ? '' : ' disabled') + '>Cerrar y generar informe</button>';
+  return '<div><h1>Incidente ' + inc.id + '</h1><p class="sub">' + esc(cv.entidad) + ' · usuario ' + esc(c.usuario) + ' · originado en la alerta ' + a.id + ' (' + esc(a.regla) + ')</p></div>' + tabs +
+    '<div class="row">' + sevBadge(inc.sev) + badge(inc.clasif, 'warn') + '</div><ol class="steps box" style="flex-direction:row" aria-label="Avance del incidente">' + steps + '</ol>' +
+    '<div class="two"><section class="box"><h2>Contención</h2><div class="kv"><span>Credencial</span><b>' + c.id + ' · ' + estadoBadge(c) + '</b></div><div class="kv"><span>Suspendida</span><b>' + fmt(inc.clasT) + '</b></div><div class="kv"><span>Evidencia preservada</span><b>' + inc.evid + ' registros de consulta</b></div><div class="kv"><span>Huella de integridad</span><b style="font-family:ui-monospace,monospace;font-size:13px">' + inc.hash.slice(0, 8) + '…' + inc.hash.slice(-6) + '</b></div></section>' +
+    '<section class="box"><div class="row" style="justify-content:space-between"><h2>Notificaciones</h2><span class="hint">Plazo: 48 h desde la clasificación</span></div>' + clock + '<ul class="check">' + chk + '</ul></section></div>' +
+    '<div class="two"><section class="box"><h2>Bitácora</h2><ol class="log">' + inc.log.map(l => '<li><time>' + fmt(l[0]) + '</time><span>' + esc(l[1]) + '</span></li>').join('') + '</ol></section><section class="box"><h2>Cierre e informe</h2>' + cierre + '</section></div>';
+}
+
+function vFiscal() {
+  const C = S.cuentas, A = S.alertas, I = S.incidentes;
+  const notif = I.filter(i => Object.values(i.notif).every(Boolean));
+  const aTiempo = notif.filter(i => Math.max(...Object.values(i.notif)) <= i.clasT + 48 * HOUR).length;
+  let q = S.consultas.slice().reverse();
+  if (S.ui.fEnt) q = q.filter(x => byId(x.cuenta).conv === S.ui.fEnt);
+  if (S.ui.fUsr) q = q.filter(x => byId(x.cuenta).usuario.includes(S.ui.fUsr.toLowerCase()));
+  const tot = q.length;
+  q = q.slice(0, 40);
+  return '<div><h1>Fiscalización</h1><p class="sub">Vista de control del OCI sobre cuentas, consultas, alertas e incidentes. Corte: ' + fmt(S.now) + '.</p></div>' +
+    '<div class="kpis"><div class="kpi"><span>Cuentas activas</span><b class="big">' + C.filter(c => c.estado === 'Activa').length + '</b><small>' + C.filter(c => c.estado === 'Suspendida').length + ' suspendidas · ' + C.filter(c => c.estado === 'Desactivada').length + ' desactivadas</small></div><div class="kpi"><span>Consultas registradas</span><b class="big">' + S.consultas.length + '</b><small>con usuario, motivo y referencia</small></div><div class="kpi"><span>Alertas</span><b class="big">' + A.length + '</b><small>' + A.filter(a => a.estado === 'Confirmada').length + ' confirmadas · ' + A.filter(a => a.estado === 'Descartada').length + ' descartadas</small></div><div class="kpi"><span>Incidentes</span><b class="big">' + I.length + '</b><small>' + I.filter(i => i.estado !== 'Cerrado').length + ' abiertos</small></div><div class="kpi"><span>Notificación en 48 h</span><b class="big">' + (notif.length ? aTiempo + '/' + notif.length : '—') + '</b><small>incidentes con avisos completos</small></div></div>' +
+    '<section class="box"><div class="form"><div class="fld"><label for="f-ent">Entidad</label><select id="f-ent"><option value="">Todas</option>' + CONV.map(cv => '<option value="' + cv.id + '"' + (S.ui.fEnt === cv.id ? ' selected' : '') + '>' + esc(cv.entidad) + '</option>').join('') + '</select></div><div class="fld"><label for="f-usr">Usuario</label><input type="text" id="f-usr" value="' + esc(S.ui.fUsr) + '" placeholder="Ej. lucia"></div><button type="button" class="btn" data-a="filtrar">Filtrar</button><button type="button" class="btn btn-p" data-a="informeOCI">Generar informe de fiscalización</button></div></section>' +
+    '<section class="box flush"><div class="boxhead"><h2>Consultas</h2><span class="hint">' + (tot > 40 ? 'Mostrando 40 de ' + tot : tot + ' registros') + '</span></div><div class="scroll"><table><thead><tr><th>Fecha</th><th>Entidad · usuario</th><th>DNI</th><th>Motivo</th><th>Registro</th></tr></thead><tbody>' + q.map(x => { const c = byId(x.cuenta); return '<tr><td>' + fmt(x.t) + '</td><td>' + esc(convOf(c).entidad) + '<small>' + esc(c.usuario) + '</small></td><td>' + esc(x.dni) + '</td><td>' + esc(x.motivo) + '<small>' + esc(x.ref) + '</small></td><td>' + x.id + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
+}
+
+function panel() {
+  const fab = '<button type="button" class="btn btn-p fab" data-a="panel" aria-expanded="' + S.ui.panel + '">Panel de pruebas</button>';
+  if (!S.ui.panel) return fab;
+  return fab + '<div class="drawer" role="dialog" aria-label="Panel de pruebas"><div class="row" style="justify-content:space-between"><b>Panel de pruebas</b><button type="button" class="btn btn-s" data-a="panel" aria-label="Cerrar panel">Cerrar</button></div><span class="hint">Reloj del sistema: ' + fmt(S.now) + '</span>' +
+    '<button type="button" class="btn" data-a="sim3">Lucía falla 3 veces el doble factor</button>' +
+    '<button type="button" class="btn" data-a="simAnom">Lucía hace 45 consultas en 10 minutos</button>' +
+    '<button type="button" class="btn" data-a="simNoche">Raúl consulta a las 23:40</button>' +
+    '<button type="button" class="btn" data-a="dia">Adelantar el reloj 1 día</button>' +
+    '<button type="button" class="btn" data-a="quince">Adelantar el reloj 15 días</button>' +
+    '<button type="button" class="btn" data-a="reset">Reiniciar la demostración</button></div>';
+}
+function modal() {
+  if (!S.ui.modal) return '';
+  return '<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(S.ui.modal.tit) + '"><div class="row" style="justify-content:space-between"><h2>' + esc(S.ui.modal.tit) + '</h2><button type="button" class="btn btn-s" data-a="cerrarModal">Cerrar</button></div>' + S.ui.modal.body + '</div></div>';
+}
+
+function render() {
+  let body;
+  if (S.view === 'inicio') body = vInicio();
+  else if (S.view === 'login') body = vLogin();
+  else if (S.view === 'activar') body = vActivar();
+  else {
+    const V = { cuenta: vCuenta, consulta: vConsulta, historial: vHistorial, solicitar: vSolicitar, entidadCuentas: vEntCuentas, bandeja: vBandeja, cuentas: vCuentas, alertas: vAlertas, incidentes: vIncidentes, fiscal: vFiscal };
+    body = shell(V[S.view]());
+  }
+  $('#app').innerHTML = header() + body + panel() + modal();
+}
+
+/* ---------- acciones ---------- */
+const lerr = m => { S.login.error = m; render(); };
+const A = {
+  salir() { S.who = null; S.view = 'inicio'; S.ui.result = null; S.ui.form = null; render(); },
+  entrar(d) {
+    S.ui.result = null; S.ui.form = null;
+    if (d.rol === 'entidad') { S.login = { cuenta: d.id, paso: byId(d.id).bloqueo > S.now ? 'bloqueo' : 'clave', intentos: 0, error: '' }; S.view = 'login'; }
+    else if (d.rol === 'activar') { S.login = { cuenta: d.id, paso: 'activar', intentos: 0, error: '' }; S.view = 'activar'; }
+    else { S.who = { rol: d.rol }; S.view = { admin: 'solicitar', oti: 'bandeja', soc: 'alertas', oci: 'fiscal' }[d.rol]; }
+    render();
+  },
+  clave() {
+    const c = byId(S.login.cuenta), pw = $('#l-pw').value;
+    if (c.estado === 'Suspendida') return lerr('Tu cuenta está suspendida (' + c.motivo + '). Comunícate con el administrador de tu entidad.');
+    if (c.estado === 'Desactivada') return lerr('Tu cuenta está desactivada: ' + c.motivo + '.');
+    if (c.bloqueo > S.now) { S.login.paso = 'bloqueo'; return render(); }
+    if (pw !== (c.clave || 'demo')) return lerr('Usuario o contraseña incorrectos.');
+    S.login.paso = '2fa'; S.login.error = ''; render();
+  },
+  codigo() {
+    const c = byId(S.login.cuenta), v = $('#l-cod').value.trim();
+    if (v === c.codigo) { S.who = { rol: 'entidad', cuenta: c.id }; S.view = 'consulta'; S.login.intentos = 0; return render(); }
+    S.login.intentos++;
+    if (S.login.intentos >= 3) { c.bloqueo = S.now + 15 * MIN; S.login.paso = 'bloqueo'; S.login.intentos = 0; S.login.error = ''; return render(); }
+    lerr('Código incorrecto. Te quedan ' + (3 - S.login.intentos) + ' intentos.');
+  },
+  esperar() { S.now += 15 * MIN; tick(); render(); },
+  reintentar() { S.login.paso = 'clave'; S.login.error = ''; render(); },
+  activar() {
+    const c = byId(S.login.cuenta);
+    const tok = $('#a-tok').value.trim(), p1 = $('#a-p1').value, p2 = $('#a-p2').value, cod = $('#a-cod').value.trim();
+    if (tok !== c.token) return lerr('El código de activación no coincide.');
+    if (p1.length < 8) return lerr('La contraseña debe tener al menos 8 caracteres.');
+    if (p1 !== p2) return lerr('Las contraseñas no coinciden.');
+    if (cod !== c.codigo) return lerr('El código de la app autenticadora no es correcto.');
+    c.estado = 'Activa'; c.clave = p1; c.token = null;
+    aviso(c.id, 'Tu cuenta quedó activa con doble factor.');
+    S.who = { rol: 'entidad', cuenta: c.id }; S.view = 'cuenta'; render();
+    toast('Cuenta activada. Ya puedes consultar el RUIPN.');
+  },
+  ir(d) { S.view = d.v; S.ui.confirm = null; render(); window.scrollTo(0, 0); },
+  fill(d) { $('#q-dni').value = d.d; },
+  consultar() {
+    const c = actual(), dni = $('#q-dni').value.trim(), motivo = $('#q-mot').value, ref = $('#q-ref').value.trim();
+    S.ui.form = { dni, motivo, ref };
+    if (c.estado !== 'Activa') { S.ui.result = { error: 'Tu cuenta ya no está activa (' + (c.motivo || c.estado) + '). No se puede consultar.' }; return render(); }
+    if (!/^\d{8}$/.test(dni)) { S.ui.result = { error: 'El DNI debe tener 8 dígitos.' }; return render(); }
+    if (!motivo || !ref) { S.ui.result = { error: 'Indica el motivo y el n.º de referencia: sin ellos la consulta no se puede auditar.' }; return render(); }
+    const p = RUIPN[dni] || null;
+    const q = { id: 'CON-' + (S.seq.consulta++), cuenta: c.id, dni, motivo, ref, t: S.now, resultado: p ? 'Atendida' : 'Sin coincidencia' };
+    S.consultas.push(q);
+    S.ui.result = { q, p, dni };
+    detectar(c);
+    S.now += MIN;
+    render();
+  },
+  campo(d) {
+    const c = actual();
+    S.intentosCampo[c.id] = (S.intentosCampo[c.id] || 0) + 1;
+    const n = S.intentosCampo[c.id];
+    if (n >= 3) crearAlerta(c, 'Intentos reiterados a campos no autorizados', n + ' intentos de ver campos fuera del perfil', 'Media');
+    toast('«' + FIELDS[d.f] + '» no está autorizado por el convenio. El intento quedó registrado.', true);
+  },
+  solicitar() {
+    const g = id => $(id).value.trim();
+    const nombre = g('#s-nom'), usuario = g('#s-usr'), cargo = g('#s-car'), correo = g('#s-cor'), vence = $('#s-ven').value, just = g('#s-jus');
+    const campos = $$('input[name=s-campo]:checked').map(i => i.value);
+    if (!nombre || !usuario || !cargo || !correo || !vence || !just) return toast('Completa todos los campos de la solicitud.', true);
+    if (!campos.length) return toast('Elige al menos un campo del perfil.', true);
+    S.solicitudes.unshift({ id: 'SOL-ACC-' + pad(S.seq.solicitud++, 3), tipo: 'Alta', conv: ADMIN_CONV, nombre, usuario, cargo, correo, campos, venceSol: vence, just, estado: 'Pendiente', t: S.now, por: 'Carlos Vega' });
+    S.view = 'entidadCuentas'; render();
+    toast('Solicitud enviada a la OTI para su evaluación.');
+  },
+  baja(d) {
+    const c = byId(d.id);
+    if (S.solicitudes.some(x => x.tipo === 'Baja' && x.cuenta === c.id && x.estado === 'Pendiente')) return toast('Ya hay una baja pendiente para esta cuenta.', true);
+    S.solicitudes.unshift({ id: 'SOL-ACC-' + pad(S.seq.solicitud++, 3), tipo: 'Baja', conv: c.conv, cuenta: c.id, nombre: c.nombre, usuario: c.usuario, just: 'El usuario ya no labora en la entidad.', estado: 'Pendiente', t: S.now, por: 'Carlos Vega' });
+    render(); toast('Baja solicitada a la OTI.');
+  },
+  selSol(d) { S.ui.selSol = d.id; render(); },
+  aprobar(d) {
+    const s = solById(d.id), cv = convById(s.conv);
+    if (s.tipo === 'Baja') {
+      const c = byId(s.cuenta); c.estado = 'Desactivada'; c.motivo = 'Baja solicitada por la entidad';
+      s.estado = 'Aprobada'; s.resT = S.now; aviso(c.id, 'Tu cuenta fue dada de baja a pedido de tu entidad.');
+      render(); return toast('Cuenta ' + c.id + ' desactivada.');
+    }
+    const campos = $$('input[name=o-campo]:checked').map(i => i.value);
+    if (!campos.length) return toast('El perfil debe tener al menos un campo.', true);
+    const vence = s.venceSol > cv.vence ? cv.vence : s.venceSol;
+    const id = 'CA-' + pad(S.seq.cuenta++, 5);
+    S.cuentas.push({ id, usuario: s.usuario, nombre: s.nombre, cargo: s.cargo, conv: s.conv, perfil: campos, vence, estado: 'PendienteActivacion', creada: S.now, codigo: String(100000 + Math.floor(Math.random() * 900000)), token: 'ACT-' + rnd4() + '-' + rnd4(), bloqueo: 0, motivo: '', avisado: false });
+    s.estado = 'Aprobada'; s.cuentaId = id; s.resT = S.now; s.venceApl = vence;
+    aviso(id, 'Se envió el enlace de activación a ' + s.correo + '. Tienes 30 días para activar la cuenta.');
+    render(); toast('Cuenta ' + id + ' creada, vigente hasta ' + fmtD(vence) + '. Ya puede activarse desde la pantalla de perfiles.');
+  },
+  rechazar(d) {
+    const s = solById(d.id), m = $('#o-mot').value.trim();
+    if (!m) return toast('Escribe el motivo del rechazo.', true);
+    s.estado = 'Rechazada'; s.motivo = m; s.resT = S.now; render(); toast('Solicitud rechazada.');
+  },
+  suspender(d) { const c = byId(d.id); c.estado = 'Suspendida'; c.motivo = 'Suspensión manual de la OTI'; aviso(c.id, 'Tu cuenta fue suspendida por la OTI.'); render(); },
+  rehabilitar(d) {
+    const c = byId(d.id);
+    if (incAbierto(c.id)) return toast('No se puede rehabilitar: hay un incidente abierto sobre esta cuenta.', true);
+    c.estado = 'Activa'; c.motivo = ''; aviso(c.id, 'Tu cuenta fue rehabilitada.'); render();
+  },
+  desbloquear(d) { byId(d.id).bloqueo = 0; render(); toast('Bloqueo retirado.'); },
+  preDesactivar(d) { S.ui.confirm = d.id; render(); },
+  desactivar(d) { const c = byId(d.id); c.estado = 'Desactivada'; c.motivo = 'Desactivada por la OTI'; S.ui.confirm = null; aviso(c.id, 'Tu cuenta fue desactivada por la OTI.'); render(); },
+  selAlerta(d) { S.ui.selAlerta = d.id; render(); },
+  analizar(d) { alertById(d.id).estado = 'En análisis'; render(); },
+  confirmar(d) {
+    const a = alertById(d.id), just = $('#a-just').value.trim(), clasif = $('#a-clas').value;
+    if (!just) return toast('Escribe la justificación del análisis.', true);
+    const c = byId(a.cuenta);
+    const inc = { id: 'INC-' + pad(S.seq.incidente++, 4), alerta: a.id, cuenta: c.id, clasif, sev: a.sev, t: S.now, clasT: S.now, evid: S.consultas.filter(q => q.cuenta === c.id && q.t > a.t - DAY).length, notif: { anpd: null, titulares: null, fiscalia: null }, estado: 'Contenido', resultado: null, cierreT: null, log: [] };
+    inc.hash = hash(inc.id + inc.t);
+    inc.log.push([a.t, 'Alerta ' + a.id + ' generada por la regla «' + a.regla + '»'], [S.now, 'SOC confirma la alerta y abre ' + inc.id], [S.now, 'Clasificado como ' + clasif.toLowerCase() + ' · credencial ' + c.id + ' suspendida y evidencia preservada']);
+    a.estado = 'Confirmada'; a.just = just; a.inc = inc.id;
+    if (c.estado === 'Activa') { c.estado = 'Suspendida'; c.motivo = 'Incidente ' + inc.id; aviso(c.id, 'Tu cuenta fue suspendida por el incidente ' + inc.id + '.'); }
+    S.incidentes.unshift(inc); S.ui.selInc = inc.id; S.view = 'incidentes'; render();
+    toast('Incidente ' + inc.id + ' abierto. La cuenta ' + c.id + ' quedó suspendida.');
+  },
+  descartar(d) {
+    const a = alertById(d.id), just = $('#a-just').value.trim();
+    if (!just) return toast('Escribe por qué se descarta la alerta.', true);
+    a.estado = 'Descartada'; a.just = just; render();
+  },
+  verInc(d) { S.ui.selInc = d.id; S.view = 'incidentes'; render(); },
+  notificar(d) {
+    const inc = incById(d.id);
+    inc.notif[d.k] = S.now; inc.log.push([S.now, 'Notificación enviada a ' + NOTIF[d.k]]);
+    inc.estado = Object.values(inc.notif).every(Boolean) ? 'Notificado' : 'Notificando';
+    S.now += 5 * MIN; render();
+  },
+  cerrar(d) {
+    const inc = incById(d.id), r = $('#i-res').value, c = byId(inc.cuenta);
+    inc.resultado = r; inc.estado = 'Cerrado'; inc.cierreT = S.now;
+    if (r === 'sin') { if (c.estado === 'Suspendida') { c.estado = 'Activa'; c.motivo = ''; } aviso(c.id, 'Tu cuenta fue rehabilitada: el incidente ' + inc.id + ' se cerró sin uso indebido.'); inc.log.push([S.now, 'Cerrado sin uso indebido · cuenta rehabilitada']); }
+    else { c.estado = 'Desactivada'; c.motivo = 'Uso indebido confirmado en ' + inc.id; aviso(c.id, 'Tu cuenta fue desactivada por el incidente ' + inc.id + '.'); inc.log.push([S.now, 'Cerrado con uso indebido confirmado · cuenta desactivada']); }
+    S.ui.modal = { tit: 'Informe post-incidente', body: informe(inc) }; render();
+  },
+  verInforme(d) { S.ui.modal = { tit: 'Informe post-incidente', body: informe(incById(d.id)) }; render(); },
+  filtrar() { S.ui.fEnt = $('#f-ent').value; S.ui.fUsr = $('#f-usr').value.trim(); render(); },
+  informeOCI() { S.ui.modal = { tit: 'Informe de fiscalización', body: informeOCI() }; render(); },
+  cerrarModal() { S.ui.modal = null; render(); },
+  panel() { S.ui.panel = !S.ui.panel; render(); },
+  sim3() {
+    const c = byId('CA-00512');
+    if (c.estado !== 'Activa') return toast('La cuenta de Lucía no está activa.', true);
+    c.bloqueo = S.now + 15 * MIN; S.who = null; S.login = { cuenta: c.id, paso: 'bloqueo', intentos: 0, error: '' }; S.view = 'login'; S.ui.panel = false; render();
+  },
+  simAnom() {
+    const c = byId('CA-00512');
+    if (c.estado !== 'Activa') return toast('La cuenta de Lucía no está activa.', true);
+    const ds = Object.keys(RUIPN);
+    for (let i = 0; i < 45; i++) S.consultas.push({ id: 'CON-' + (S.seq.consulta++), cuenta: c.id, dni: ds[i % ds.length], motivo: 'Apertura de cuenta de ahorros', ref: 'SOL-2026-0046' + pad(i), t: S.now + i * 13000, resultado: 'Atendida' });
+    S.now += 10 * MIN; detectar(c); S.ui.panel = false; render();
+    toast('Se registraron 45 consultas de Lucía. Entra como SOC para ver la alerta.');
+  },
+  simNoche() {
+    const c = byId('CA-00648');
+    if (c.estado !== 'Activa') return toast('La cuenta de Raúl no está activa.', true);
+    const d0 = new Date(S.now); d0.setHours(23, 40, 0, 0);
+    if (d0.getTime() < S.now) d0.setDate(d0.getDate() + 1);
+    S.now = d0.getTime(); tick();
+    S.consultas.push({ id: 'CON-' + (S.seq.consulta++), cuenta: c.id, dni: '20304050', motivo: 'Empadronamiento de beneficiarios', ref: 'EMP-2026-1203', t: S.now, resultado: 'Atendida' });
+    detectar(c); S.ui.panel = false; render();
+    toast('Raúl consultó a las 23:40. Si no había otra alerta abierta de esa regla, se generó una nueva.');
+  },
+  dia() { S.now += DAY; tick(); S.ui.panel = false; render(); toast('Reloj: ' + fmt(S.now)); },
+  quince() { S.now += 15 * DAY; tick(); S.ui.panel = false; render(); toast('Reloj: ' + fmt(S.now) + '. Revisa las cuentas vencidas en la OTI.'); },
+  reset() { S = seed(); tick(); render(); toast('Demostración reiniciada.'); }
+};
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]');
+  if (!t) return;
+  const f = A[t.dataset.a];
+  if (!f) return;
+  e.preventDefault();
+  f(t.dataset);
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = A[e.target.dataset.f];
+  if (f) f(e.target.dataset);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.ui.modal) { S.ui.modal = null; render(); } });
+
+tick();
+render();
+}
+</script>
+</body>
+</html>
