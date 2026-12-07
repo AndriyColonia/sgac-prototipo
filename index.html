@@ -110,6 +110,9 @@ tr.click{cursor:pointer}
 .cycle span{padding:6px 12px;border-radius:8px;border:1px solid var(--line);font-size:13px;color:var(--mut)}
 .cycle span.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
 .cycle em{color:var(--mut);font-style:normal}
+.cycle .grp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border:1px dashed var(--line);border-radius:10px}
+.cycle .grp small{font-size:12px;color:var(--mut);font-weight:600;margin-right:2px}
+.cycle .grp.on{border-color:var(--acc)}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 4px 14px rgba(15,23,42,.25)}
 .drawer{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:31;width:min(330px,calc(100vw - 36px));background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(15,23,42,.25)}
 .drawer .btn{justify-content:flex-start;text-align:left}
@@ -174,7 +177,7 @@ function seed() {
     now: at(2026, 12, 5, 10, 30), view: 'inicio', who: null,
     login: { cuenta: null, paso: 'clave', intentos: 0, error: '' },
     cuentas: [
-      { id: 'CA-00512', usuario: 'lucia.torres', nombre: 'Lucía Torres', cargo: 'Analista de apertura de cuentas', conv: 'CV-2025-0148', perfil: ['nombres', 'apellidos', 'fechaNac', 'caducidad', 'defuncion'], vence: '2027-06-30', estado: 'Activa', creada: at(2025, 7, 1, 9, 0), codigo: '482913', token: null, bloqueo: 0, motivo: '', avisado: false },
+      { id: 'CA-00512', usuario: 'lucia.torres', nombre: 'Lucía Torres', cargo: 'Analista de apertura de cuentas', conv: 'CV-2025-0148', perfil: ['nombres', 'apellidos', 'fechaNac', 'caducidad', 'defuncion'], vence: '2026-12-28', estado: 'Activa', creada: at(2025, 7, 1, 9, 0), codigo: '482913', token: null, bloqueo: 0, motivo: '', avisado: false },
       { id: 'CA-00648', usuario: 'r.quispe', nombre: 'Raúl Quispe', cargo: 'Promotor social', conv: 'CV-2025-0211', perfil: ['nombres', 'apellidos', 'domicilio'], vence: '2026-12-17', estado: 'Activa', creada: at(2025, 12, 18, 9, 0), codigo: '307518', token: null, bloqueo: 0, motivo: '', avisado: false },
       { id: 'CA-00731', usuario: 'm.salas', nombre: 'Mónica Salas', cargo: 'Asistente notarial', conv: 'CV-2024-0093', perfil: ['nombres', 'apellidos', 'fechaNac', 'estadoCivil', 'defuncion'], vence: '2027-03-31', estado: 'Suspendida', creada: at(2025, 4, 2, 9, 0), codigo: '550291', token: null, bloqueo: 0, motivo: 'Incidente INC-0042', avisado: false }
     ],
@@ -184,7 +187,7 @@ function seed() {
     consultas: [], avisos: [], intentosCampo: {},
     alertas: [
       { id: 'ALR-0390', cuenta: 'CA-00648', regla: 'Consulta fuera de horario', det: 'Consulta a las 03:12', sev: 'Media', estado: 'Nueva', t: at(2026, 12, 5, 3, 12), just: '', inc: null },
-      { id: 'ALR-0388', cuenta: 'CA-00731', regla: 'DNIs correlativos', det: '20 DNIs consecutivos en 5 minutos', sev: 'Alta', estado: 'Confirmada', t: at(2026, 12, 4, 18, 5), just: 'Las consultas no corresponden a escrituras registradas en la notaría.', inc: 'INC-0042' },
+      { id: 'ALR-0388', cuenta: 'CA-00731', regla: 'DNIs correlativos', det: '20 DNIs consecutivos en 5 minutos', sev: 'Alta', estado: 'Confirmada', t: at(2026, 12, 4, 18, 5), t0: at(2026, 12, 4, 18, 0), just: 'Las consultas no corresponden a escrituras registradas en la notaría.', inc: 'INC-0042' },
       { id: 'ALR-0385', cuenta: 'CA-00512', regla: 'Más de 30 consultas en 10 minutos', det: '38 consultas entre 11:48 y 11:58', sev: 'Alta', estado: 'Descartada', t: at(2026, 12, 3, 11, 58), just: 'Campaña de apertura masiva en la agencia San Isidro, autorizada por el banco.', inc: null }
     ],
     incidentes: [
@@ -213,10 +216,15 @@ const alertById = id => S.alertas.find(x => x.id === id);
 const incById = id => S.incidentes.find(x => x.id === id);
 const dias = c => Math.ceil((endOf(c.vence) - S.now) / DAY);
 const incAbierto = id => S.incidentes.find(i => i.cuenta === id && i.estado !== 'Cerrado');
+const subOf = c => c.renov ? 'EnRenovacion' : dias(c) <= 15 ? 'PorVencer' : 'Vigente';
+const t0Of = a => a.t0 || a.t;
+const conten = inc => inc.clasT - t0Of(alertById(inc.alerta));
+const horas = ms => (ms / HOUR).toFixed(2).replace('.', ',') + ' h';
+const masAnio = v => (+v.slice(0, 4) + 1) + v.slice(4);
 const actual = () => S.who && S.who.cuenta ? byId(S.who.cuenta) : null;
 const badge = (t, k) => '<span class="b b-' + k + '">' + esc(t) + '</span>';
 function estadoBadge(c) {
-  if (c.estado === 'Activa') return dias(c) <= 15 ? badge('Activa · por vencer', 'warn') : badge('Activa', 'ok');
+  if (c.estado === 'Activa') { const sb = subOf(c); return sb === 'EnRenovacion' ? badge('Activa · en renovación', 'info') : sb === 'PorVencer' ? badge('Activa · por vencer', 'warn') : badge('Activa · vigente', 'ok'); }
   if (c.estado === 'PendienteActivacion') return badge('Pendiente de activación', 'info');
   if (c.estado === 'Suspendida') return badge('Suspendida', 'bad');
   return badge('Desactivada', 'mut');
@@ -232,14 +240,16 @@ function aviso(cuenta, txt) { S.avisos.unshift({ cuenta, t: S.now, txt }); }
 function tick() {
   for (const c of S.cuentas) {
     if (c.estado === 'PendienteActivacion' && S.now - c.creada > 30 * DAY) { c.estado = 'Desactivada'; c.motivo = 'No se activó en 30 días'; aviso(c.id, 'Tu cuenta se anuló porque no se activó en 30 días.'); continue; }
-    if ((c.estado === 'Activa' || c.estado === 'Suspendida') && S.now > endOf(c.vence)) { c.estado = 'Desactivada'; c.motivo = 'Vencimiento de la vigencia (desactivación automática)'; aviso(c.id, 'Tu cuenta se desactivó automáticamente al vencer su vigencia.'); continue; }
-    if (c.estado === 'Activa' && !c.avisado && dias(c) <= 15) { c.avisado = true; aviso(c.id, 'Tu cuenta vence el ' + fmtD(c.vence) + ' (en ' + dias(c) + ' días). Coordina la renovación con el administrador de tu entidad.'); }
+    if ((c.estado === 'Activa' || c.estado === 'Suspendida') && S.now > endOf(c.vence)) { c.estado = 'Desactivada'; c.renov = false; c.sub = null; c.motivo = 'Vencimiento de la vigencia (desactivación automática)'; aviso(c.id, 'Tu cuenta se desactivó automáticamente al vencer su vigencia.'); continue; }
+    if (c.estado !== 'Activa') c.renov = false;
+    if (c.estado === 'Activa') c.sub = subOf(c);
+    if (c.estado === 'Activa' && !c.avisado && !c.renov && dias(c) <= 15) { c.avisado = true; aviso(c.id, 'Tu cuenta vence el ' + fmtD(c.vence) + ' (en ' + dias(c) + ' días). Coordina la renovación con el administrador de tu entidad.'); }
   }
 }
 
-function crearAlerta(c, regla, det, sev) {
+function crearAlerta(c, regla, det, sev, t0) {
   if (S.alertas.some(a => a.cuenta === c.id && a.regla === regla && (a.estado === 'Nueva' || a.estado === 'En análisis'))) return null;
-  const a = { id: 'ALR-' + pad(S.seq.alerta++, 4), cuenta: c.id, regla, det, sev, estado: 'Nueva', t: S.now, just: '', inc: null };
+  const a = { id: 'ALR-' + pad(S.seq.alerta++, 4), cuenta: c.id, regla, det, sev, estado: 'Nueva', t: S.now, t0: t0 || S.now, just: '', inc: null };
   S.alertas.unshift(a);
   S.ui.selAlerta = a.id;
   return a;
@@ -249,11 +259,11 @@ function detectar(c) {
   const last = mine[mine.length - 1];
   if (!last) return;
   const win = mine.filter(q => q.t > last.t - 10 * MIN);
-  if (win.length > 30) crearAlerta(c, 'Más de 30 consultas en 10 minutos', win.length + ' consultas en los últimos 10 minutos', 'Alta');
+  if (win.length > 30) crearAlerta(c, 'Más de 30 consultas en 10 minutos', win.length + ' consultas en los últimos 10 minutos', 'Alta', win[0].t);
   const h = new Date(last.t).getHours();
-  if (h < 6 || h >= 22) crearAlerta(c, 'Consulta fuera de horario', 'Consulta a las ' + hm(last.t), 'Media');
-  const l5 = mine.slice(-5).map(q => +q.dni);
-  if (l5.length === 5 && l5.every((v, i) => i === 0 || v === l5[i - 1] + 1)) crearAlerta(c, 'DNIs correlativos', '5 DNIs consecutivos seguidos', 'Alta');
+  if (h < 6 || h >= 22) crearAlerta(c, 'Consulta fuera de horario', 'Consulta a las ' + hm(last.t), 'Media', last.t);
+  const m5 = mine.slice(-5), l5 = m5.map(q => +q.dni);
+  if (l5.length === 5 && l5.every((v, i) => i === 0 || v === l5[i - 1] + 1)) crearAlerta(c, 'DNIs correlativos', '5 DNIs consecutivos seguidos', 'Alta', m5[0].t);
 }
 
 function informe(inc) {
@@ -261,7 +271,7 @@ function informe(inc) {
   const dl = inc.clasT + 48 * HOUR;
   const ult = Math.max(...Object.values(inc.notif));
   return '<p><b>' + inc.id + '</b> · ' + esc(cv.entidad) + ' · usuario ' + esc(c.usuario) + '</p>' +
-    '<h4>Resumen</h4><p>La alerta ' + a.id + ' («' + esc(a.regla) + '») fue confirmada por el SOC el ' + fmt(inc.t) + '. El incidente se clasificó como ' + esc(inc.clasif.toLowerCase()) + ' y la credencial ' + c.id + ' se suspendió de inmediato.</p>' +
+    '<h4>Resumen</h4><p>La alerta ' + a.id + ' («' + esc(a.regla) + '») fue confirmada por el SOC el ' + fmt(inc.t) + '. El incidente se clasificó como ' + esc(inc.clasif.toLowerCase()) + ' y la credencial ' + c.id + ' se suspendió de inmediato.</p><p><b>Tiempo de contención (KPI-01):</b> ' + horas(conten(inc)) + ', desde la primera consulta anómala (' + fmt(t0Of(a)) + ') hasta la suspensión (' + fmt(inc.clasT) + ').</p>' +
     '<h4>Evidencia preservada</h4><p>' + inc.evid + ' registros de consulta · huella de integridad ' + inc.hash.slice(0, 8) + '…' + inc.hash.slice(-6) + '</p>' +
     '<h4>Notificaciones</h4><ul>' + Object.keys(NOTIF).map(k => '<li>' + NOTIF[k] + ': ' + fmt(inc.notif[k]) + '</li>').join('') + '</ul><p>' + (ult <= dl ? 'Las tres notificaciones se enviaron dentro del plazo de 48 horas.' : 'Al menos una notificación se envió fuera del plazo de 48 horas.') + '</p>' +
     '<h4>Decisión</h4><p>' + (inc.resultado === 'sin' ? 'Sin uso indebido: la cuenta se rehabilitó.' : 'Uso indebido confirmado: la cuenta se desactivó.') + '</p>' +
@@ -274,7 +284,7 @@ function informeOCI() {
     const al = S.alertas.filter(a => ids.includes(a.cuenta));
     return '<tr><td>' + esc(cv.entidad) + '<small>' + cv.id + ' · vence ' + fmtD(cv.vence) + '</small></td><td>' + cs.filter(c => c.estado === 'Activa').length + ' / ' + cs.length + '</td><td>' + S.consultas.filter(q => ids.includes(q.cuenta)).length + '</td><td>' + al.filter(a => a.estado === 'Confirmada').length + ' / ' + al.filter(a => a.estado === 'Descartada').length + '</td><td>' + S.incidentes.filter(i => ids.includes(i.cuenta)).length + '</td></tr>';
   }).join('');
-  return '<p>Corte al ' + fmt(S.now) + '. Resumen por entidad con convenio.</p><div class="scroll"><table><thead><tr><th>Entidad</th><th>Cuentas activas</th><th>Consultas</th><th>Alertas conf. / desc.</th><th>Incidentes</th></tr></thead><tbody>' + rows + '</tbody></table></div><h4>Observaciones</h4><ul><li>Toda consulta registrada conserva usuario, fecha, DNI, motivo y referencia.</li><li>' + S.alertas.filter(a => a.estado === 'Nueva' || a.estado === 'En análisis').length + ' alertas siguen abiertas a la fecha de corte.</li></ul>';
+  return '<p>Corte al ' + fmt(S.now) + '. Resumen por entidad con convenio.</p><div class="scroll"><table><thead><tr><th>Entidad</th><th>Cuentas activas</th><th>Consultas</th><th>Alertas conf. / desc.</th><th>Incidentes</th></tr></thead><tbody>' + rows + '</tbody></table></div><h4>KPI-01 · Tiempo de contención</h4>' + (S.incidentes.length ? '<p>Promedio: <b>' + horas(S.incidentes.reduce((x, i) => x + conten(i), 0) / S.incidentes.length) + '</b> en ' + S.incidentes.length + ' incidente(s). Escenario del proceso actual: 120 h (ilustrativo).</p><ul>' + S.incidentes.map(i => '<li>' + i.id + ': ' + horas(conten(i)) + '</li>').join('') + '</ul>' : '<p>Sin incidentes en el periodo.</p>') + '<h4>Observaciones</h4><ul><li>Toda consulta registrada conserva usuario, fecha, DNI, motivo y referencia.</li><li>' + S.alertas.filter(a => a.estado === 'Nueva' || a.estado === 'En análisis').length + ' alertas siguen abiertas a la fecha de corte.</li></ul>';
 }
 
 /* ---------- vistas ---------- */
@@ -312,7 +322,7 @@ function vLogin() {
   }
   if (L.paso === '2fa') {
     return '<div class="center"><form class="card" data-f="codigo"><h1 style="font-size:24px">Verificación en dos pasos</h1><p class="sub" style="margin:0">Ingresa el código de 6 dígitos que muestra tu app autenticadora.</p>' + err +
-      '<div class="fld"><label for="l-cod">Código</label><input type="text" id="l-cod" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><span class="hint">Código de prueba: ' + c.codigo + ' · intentos usados: ' + L.intentos + ' de 3</span></div><button class="btn btn-p">Verificar</button></form></div>';
+      '<div class="fld"><label for="l-cod">Código</label><input type="text" id="l-cod" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><span class="hint">Código de prueba: ' + c.codigo + ' · intentos fallidos: ' + (c.fallos || 0) + ' de 3 (se mantienen entre sesiones)</span></div><button class="btn btn-p">Verificar</button></form></div>';
   }
   return '<div class="center"><form class="card" data-f="clave"><h1 style="font-size:24px">Iniciar sesión</h1><p class="sub" style="margin:0">' + esc(cv.entidad) + ' · convenio ' + cv.id + '</p>' + err +
     '<div class="fld"><label for="l-usr">Usuario</label><input type="text" id="l-usr" value="' + esc(c.usuario) + '" readonly></div>' +
@@ -348,14 +358,16 @@ function shell(content) {
 
 function vCuenta() {
   const c = actual(), cv = convOf(c), d = dias(c);
-  const banner = c.estado === 'Activa' && d <= 15 ? '<div class="warnbar">Tu cuenta vence el ' + fmtD(c.vence) + ', en ' + d + ' días. Si el convenio se renueva, el administrador de tu entidad debe pedir la renovación.</div>' : '';
+  const banner = c.estado === 'Activa' && c.renov ? '<div class="note">Tu entidad pidió la renovación de la cuenta. La OTI la está evaluando; mientras tanto puedes seguir consultando hasta el ' + fmtD(c.vence) + '.</div>' : c.estado === 'Activa' && d <= 15 ? '<div class="warnbar">Tu cuenta vence el ' + fmtD(c.vence) + ', en ' + d + ' días. Si el convenio se renueva, el administrador de tu entidad debe pedir la renovación.</div>' : '';
   const off = c.estado !== 'Activa' ? '<div class="err">' + (c.estado === 'Suspendida' ? 'Tu cuenta está suspendida: ' : 'Tu cuenta está desactivada: ') + esc(c.motivo) + '. No puedes hacer consultas.</div>' : '';
-  const ciclo = [['PendienteActivacion', 'Pendiente de activación'], ['Activa', 'Activa'], ['Suspendida', 'Suspendida'], ['Desactivada', 'Desactivada']].map(e => '<span class="' + (c.estado === e[0] ? 'on' : '') + '">' + e[1] + '</span>').join('<em>→</em>');
+  const sub = c.estado === 'Activa' ? subOf(c) : '';
+  const act = '<div class="grp' + (c.estado === 'Activa' ? ' on' : '') + '"><small>Activa</small>' + [['Vigente', 'Vigente'], ['PorVencer', 'Por vencer'], ['EnRenovacion', 'En renovación']].map(e => '<span class="' + (sub === e[0] ? 'on' : '') + '">' + e[1] + '</span>').join('') + '</div>';
+  const ciclo = ['<span class="' + (c.estado === 'PendienteActivacion' ? 'on' : '') + '">Pendiente de activación</span>', act, '<span class="' + (c.estado === 'Suspendida' ? 'on' : '') + '">Suspendida</span>', '<span class="' + (c.estado === 'Desactivada' ? 'on' : '') + '">Desactivada</span>'].join('<em>→</em>');
   const avisos = S.avisos.filter(a => a.cuenta === c.id);
   return '<div><h1>Mi cuenta</h1><p class="sub">' + esc(c.nombre) + ' · ' + esc(c.cargo) + '</p></div>' + banner + off +
     '<div class="kpis"><div class="kpi"><span>Estado</span><b>' + estadoBadge(c) + '</b><small>Cuenta ' + c.id + '</small></div><div class="kpi"><span>Convenio</span><b>' + cv.id + '</b><small>' + esc(cv.finalidad) + '</small></div><div class="kpi"><span>Vigencia</span><b>' + fmtD(c.vence) + '</b><small>' + (d > 0 ? 'Quedan ' + d + ' días' : 'Vencida') + '</small></div><div class="kpi"><span>Doble factor</span><b style="color:var(--ok)">Activo</b><small>App autenticadora</small></div></div>' +
     '<div class="two"><section class="box"><h2>Campos que autoriza tu perfil</h2><div class="chips">' + Object.keys(FIELDS).map(f => c.perfil.includes(f) ? '<span class="chip okc">' + FIELDS[f] + '</span>' : '<span class="chip" style="color:var(--mut)">' + lockSvg + FIELDS[f] + '</span>').join('') + '</div><p class="hint" style="margin:0">El perfil sale del convenio: solo los campos que su finalidad justifica.</p></section>' +
-    '<section class="box"><h2>Ciclo de vida de la cuenta</h2><div class="cycle">' + ciclo + '</div><p class="hint" style="margin:0">Suspendida es temporal: la cuenta vuelve a Activa si el incidente se cierra sin uso indebido.</p></section></div>' +
+    '<section class="box"><h2>Ciclo de vida de la cuenta</h2><div class="cycle">' + ciclo + '</div><p class="hint" style="margin:0">Dentro de Activa, la cuenta pasa a Por vencer a 15 días del fin y a En renovación cuando la entidad pide ampliarla. Suspendida es temporal: vuelve a Activa si el incidente se cierra sin uso indebido.</p></section></div>' +
     '<section class="box"><h2>Avisos recibidos</h2>' + (avisos.length ? '<ul class="log">' + avisos.map(a => '<li><time>' + fmt(a.t) + '</time><span>' + esc(a.txt) + '</span></li>').join('') + '</ul>' : '<p class="hint" style="margin:0">Sin avisos por ahora.</p>') + '</section>';
 }
 
@@ -400,9 +412,9 @@ function vEntCuentas() {
   const cs = S.cuentas.filter(c => c.conv === ADMIN_CONV);
   const sols = S.solicitudes.filter(x => x.conv === ADMIN_CONV);
   const sb = s => badge(s, s === 'Pendiente' ? 'warn' : s === 'Aprobada' ? 'ok' : 'mut');
-  return '<div><h1>Cuentas y solicitudes</h1><p class="sub">Personal de Banco Ejemplo S.A. con acceso al RUIPN.</p></div>' +
-    '<section class="box flush"><div class="boxhead"><h2>Cuentas</h2></div><div class="scroll"><table><thead><tr><th>Usuario</th><th>Estado</th><th>Vigencia</th><th></th></tr></thead><tbody>' + cs.map(c => '<tr><td>' + esc(c.nombre) + '<small>' + esc(c.usuario) + ' · ' + c.id + '</small></td><td>' + estadoBadge(c) + '</td><td>' + fmtD(c.vence) + '</td><td>' + (c.estado === 'Activa' ? '<button type="button" class="btn btn-s" data-a="baja" data-id="' + c.id + '">Solicitar baja</button>' : '') + '</td></tr>').join('') + '</tbody></table></div></section>' +
-    '<section class="box flush"><div class="boxhead"><h2>Solicitudes enviadas</h2></div><div class="scroll"><table><thead><tr><th>Solicitud</th><th>Tipo</th><th>Estado</th><th>Resultado</th></tr></thead><tbody>' + sols.map(x => '<tr><td>' + x.id + '<small>' + esc(x.nombre) + ' · ' + fmt(x.t) + '</small></td><td>' + x.tipo + '</td><td>' + sb(x.estado) + '</td><td>' + (x.estado === 'Aprobada' && x.tipo === 'Alta' ? 'Cuenta ' + x.cuentaId + ' hasta ' + fmtD(x.venceApl) : x.estado === 'Rechazada' ? esc(x.motivo) : x.estado === 'Aprobada' ? 'Cuenta desactivada' : 'En evaluación por la OTI') + '</td></tr>').join('') + '</tbody></table></div></section>';
+  return '<div><h1>Cuentas y solicitudes</h1><p class="sub">Personal de Banco Ejemplo S.A. con acceso al RUIPN. La renovación se puede pedir desde 30 días antes del vencimiento.</p></div>' +
+    '<section class="box flush"><div class="boxhead"><h2>Cuentas</h2></div><div class="scroll"><table><thead><tr><th>Usuario</th><th>Estado</th><th>Vigencia</th><th></th></tr></thead><tbody>' + cs.map(c => '<tr><td>' + esc(c.nombre) + '<small>' + esc(c.usuario) + ' · ' + c.id + '</small></td><td>' + estadoBadge(c) + '</td><td>' + fmtD(c.vence) + '</td><td>' + (c.estado === 'Activa' ? '<div class="row">' + (!c.renov && dias(c) <= 30 ? '<button type="button" class="btn btn-s" data-a="renovar" data-id="' + c.id + '">Solicitar renovación</button>' : '') + '<button type="button" class="btn btn-s" data-a="baja" data-id="' + c.id + '">Solicitar baja</button></div>' : '') + '</td></tr>').join('') + '</tbody></table></div></section>' +
+    '<section class="box flush"><div class="boxhead"><h2>Solicitudes enviadas</h2></div><div class="scroll"><table><thead><tr><th>Solicitud</th><th>Tipo</th><th>Estado</th><th>Resultado</th></tr></thead><tbody>' + sols.map(x => '<tr><td>' + x.id + '<small>' + esc(x.nombre) + ' · ' + fmt(x.t) + '</small></td><td>' + x.tipo + '</td><td>' + sb(x.estado) + '</td><td>' + (x.estado === 'Aprobada' && x.tipo === 'Alta' ? 'Cuenta ' + x.cuentaId + ' hasta ' + fmtD(x.venceApl) : x.estado === 'Rechazada' ? esc(x.motivo) : x.estado === 'Aprobada' && x.tipo === 'Renovación' ? 'Vigencia ampliada hasta ' + fmtD(x.venceApl) : x.estado === 'Aprobada' ? 'Cuenta desactivada' : 'En evaluación por la OTI') + '</td></tr>').join('') + '</tbody></table></div></section>';
 }
 
 function vBandeja() {
@@ -413,7 +425,12 @@ function vBandeja() {
   let det = '<aside class="box"><p class="hint">Sin solicitudes.</p></aside>';
   if (sel) {
     const cv = convById(sel.conv);
-    if (sel.tipo === 'Baja') {
+    if (sel.tipo === 'Renovación') {
+      const c = byId(sel.cuenta), clip = sel.venceSol > cv.vence, pend = sel.estado === 'Pendiente';
+      det = '<aside class="box"><div class="row" style="justify-content:space-between"><h2>' + sel.id + ' · renovación</h2>' + sb(sel.estado) + '</div><div class="kv"><span>Cuenta</span><b>' + sel.cuenta + ' · ' + estadoBadge(c) + '</b></div><div class="kv"><span>Usuario</span><b>' + esc(sel.nombre) + '</b></div><div class="kv"><span>Entidad</span><b>' + esc(cv.entidad) + '</b></div><div class="kv"><span>Convenio</span><b>' + cv.id + ' · vence ' + fmtD(cv.vence) + '</b></div><div class="note">' + esc(sel.just) + '</div>' +
+        '<div class="kv"><span>Vigencia actual</span><b>' + fmtD(sel.venceAct) + '</b></div><div class="kv"><span>Vigencia solicitada</span><b>' + fmtD(sel.venceSol) + '</b></div><div class="kv"><span>Vigencia que se aplica</span><b>' + fmtD(clip ? cv.vence : sel.venceSol) + '</b></div>' + (clip ? '<div class="warnbar">Se ajusta al vencimiento del convenio: una cuenta no puede durar más que su convenio.</div>' : '') +
+        (pend ? '<div class="row"><button type="button" class="btn btn-p" data-a="aprobar" data-id="' + sel.id + '">Aprobar renovación</button></div><div class="fld"><label for="o-mot">Motivo de rechazo</label><textarea id="o-mot" placeholder="Obligatorio para rechazar"></textarea></div><div class="row"><button type="button" class="btn" data-a="rechazar" data-id="' + sel.id + '">Rechazar</button></div>' : sel.estado === 'Aprobada' ? '<div class="note">Vigencia ampliada hasta ' + fmtD(sel.venceApl) + ' el ' + fmt(sel.resT) + '.</div>' : '<div class="note">Rechazada: ' + esc(sel.motivo) + '</div>') + '</aside>';
+    } else if (sel.tipo === 'Baja') {
       det = '<aside class="box"><div class="row" style="justify-content:space-between"><h2>' + sel.id + ' · baja</h2>' + sb(sel.estado) + '</div><div class="kv"><span>Cuenta</span><b>' + sel.cuenta + '</b></div><div class="kv"><span>Usuario</span><b>' + esc(sel.nombre) + '</b></div><div class="kv"><span>Entidad</span><b>' + esc(cv.entidad) + '</b></div><div class="note">' + esc(sel.just) + '</div>' + (sel.estado === 'Pendiente' ? '<div class="row"><button type="button" class="btn btn-d" data-a="aprobar" data-id="' + sel.id + '">Aprobar baja y desactivar</button></div>' : '') + '</aside>';
     } else {
       const clip = sel.venceSol > cv.vence;
@@ -426,7 +443,7 @@ function vBandeja() {
         (pend ? '<div class="row"><button type="button" class="btn btn-p" data-a="aprobar" data-id="' + sel.id + '">Aprobar y crear cuenta</button></div><div class="fld"><label for="o-mot">Motivo de rechazo</label><textarea id="o-mot" placeholder="Obligatorio para rechazar"></textarea></div><div class="row"><button type="button" class="btn" data-a="rechazar" data-id="' + sel.id + '">Rechazar</button></div>' : sel.estado === 'Aprobada' ? '<div class="note">Cuenta ' + sel.cuentaId + ' creada el ' + fmt(sel.resT) + '. Se envió el enlace de activación al correo del usuario.</div>' : '<div class="note">Rechazada: ' + esc(sel.motivo) + '</div>') + '</aside>';
     }
   }
-  return '<div><h1>Bandeja de solicitudes</h1><p class="sub">Solicitudes de alta y baja enviadas por las entidades con convenio.</p></div><div class="split"><section class="box flush"><div class="scroll"><table><thead><tr><th>Solicitud</th><th>Entidad · usuario</th><th>Tipo</th><th>Estado</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' + det + '</div>';
+  return '<div><h1>Bandeja de solicitudes</h1><p class="sub">Solicitudes de alta, renovación y baja enviadas por las entidades con convenio.</p></div><div class="split"><section class="box flush"><div class="scroll"><table><thead><tr><th>Solicitud</th><th>Entidad · usuario</th><th>Tipo</th><th>Estado</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>' + det + '</div>';
 }
 function vCuentas() {
   const rows = S.cuentas.map(c => {
@@ -475,7 +492,7 @@ function vIncidentes() {
     : '<p class="hint" style="margin:0">El cierre se habilita cuando las tres notificaciones estén enviadas.</p><div class="fld"><label for="i-res">Conclusión</label><select id="i-res"' + (all ? '' : ' disabled') + '><option value="con">Uso indebido confirmado · desactivar cuenta</option><option value="sin">Sin uso indebido · rehabilitar cuenta</option></select></div><button type="button" class="btn btn-p" data-a="cerrar" data-id="' + inc.id + '"' + (all ? '' : ' disabled') + '>Cerrar y generar informe</button>';
   return '<div><h1>Incidente ' + inc.id + '</h1><p class="sub">' + esc(cv.entidad) + ' · usuario ' + esc(c.usuario) + ' · originado en la alerta ' + a.id + ' (' + esc(a.regla) + ')</p></div>' + tabs +
     '<div class="row">' + sevBadge(inc.sev) + badge(inc.clasif, 'warn') + '</div><ol class="steps box" style="flex-direction:row" aria-label="Avance del incidente">' + steps + '</ol>' +
-    '<div class="two"><section class="box"><h2>Contención</h2><div class="kv"><span>Credencial</span><b>' + c.id + ' · ' + estadoBadge(c) + '</b></div><div class="kv"><span>Suspendida</span><b>' + fmt(inc.clasT) + '</b></div><div class="kv"><span>Evidencia preservada</span><b>' + inc.evid + ' registros de consulta</b></div><div class="kv"><span>Huella de integridad</span><b style="font-family:ui-monospace,monospace;font-size:13px">' + inc.hash.slice(0, 8) + '…' + inc.hash.slice(-6) + '</b></div></section>' +
+    '<div class="two"><section class="box"><h2>Contención</h2><div class="kv"><span>Credencial</span><b>' + c.id + ' · ' + estadoBadge(c) + '</b></div><div class="kv"><span>Primera consulta anómala</span><b>' + fmt(t0Of(a)) + '</b></div><div class="kv"><span>Suspendida</span><b>' + fmt(inc.clasT) + '</b></div><div class="kv"><span>Tiempo de contención (KPI-01)</span><b>' + horas(conten(inc)) + '</b></div><div class="kv"><span>Evidencia preservada</span><b>' + inc.evid + ' registros de consulta</b></div><div class="kv"><span>Huella de integridad</span><b style="font-family:ui-monospace,monospace;font-size:13px">' + inc.hash.slice(0, 8) + '…' + inc.hash.slice(-6) + '</b></div></section>' +
     '<section class="box"><div class="row" style="justify-content:space-between"><h2>Notificaciones</h2><span class="hint">Plazo: 48 h desde la clasificación</span></div>' + clock + '<ul class="check">' + chk + '</ul></section></div>' +
     '<div class="two"><section class="box"><h2>Bitácora</h2><ol class="log">' + inc.log.map(l => '<li><time>' + fmt(l[0]) + '</time><span>' + esc(l[1]) + '</span></li>').join('') + '</ol></section><section class="box"><h2>Cierre e informe</h2>' + cierre + '</section></div>';
 }
@@ -490,7 +507,7 @@ function vFiscal() {
   const tot = q.length;
   q = q.slice(0, 40);
   return '<div><h1>Fiscalización</h1><p class="sub">Vista de control del OCI sobre cuentas, consultas, alertas e incidentes. Corte: ' + fmt(S.now) + '.</p></div>' +
-    '<div class="kpis"><div class="kpi"><span>Cuentas activas</span><b class="big">' + C.filter(c => c.estado === 'Activa').length + '</b><small>' + C.filter(c => c.estado === 'Suspendida').length + ' suspendidas · ' + C.filter(c => c.estado === 'Desactivada').length + ' desactivadas</small></div><div class="kpi"><span>Consultas registradas</span><b class="big">' + S.consultas.length + '</b><small>con usuario, motivo y referencia</small></div><div class="kpi"><span>Alertas</span><b class="big">' + A.length + '</b><small>' + A.filter(a => a.estado === 'Confirmada').length + ' confirmadas · ' + A.filter(a => a.estado === 'Descartada').length + ' descartadas</small></div><div class="kpi"><span>Incidentes</span><b class="big">' + I.length + '</b><small>' + I.filter(i => i.estado !== 'Cerrado').length + ' abiertos</small></div><div class="kpi"><span>Notificación en 48 h</span><b class="big">' + (notif.length ? aTiempo + '/' + notif.length : '—') + '</b><small>incidentes con avisos completos</small></div></div>' +
+    '<div class="kpis"><div class="kpi"><span>Cuentas activas</span><b class="big">' + C.filter(c => c.estado === 'Activa').length + '</b><small>' + C.filter(c => c.estado === 'Suspendida').length + ' suspendidas · ' + C.filter(c => c.estado === 'Desactivada').length + ' desactivadas</small></div><div class="kpi"><span>Consultas registradas</span><b class="big">' + S.consultas.length + '</b><small>con usuario, motivo y referencia</small></div><div class="kpi"><span>Alertas</span><b class="big">' + A.length + '</b><small>' + A.filter(a => a.estado === 'Confirmada').length + ' confirmadas · ' + A.filter(a => a.estado === 'Descartada').length + ' descartadas</small></div><div class="kpi"><span>Incidentes</span><b class="big">' + I.length + '</b><small>' + I.filter(i => i.estado !== 'Cerrado').length + ' abiertos</small></div><div class="kpi"><span>Notificación en 48 h</span><b class="big">' + (notif.length ? aTiempo + '/' + notif.length : '—') + '</b><small>incidentes con avisos completos</small></div><div class="kpi"><span>KPI-01 · Contención media</span><b class="big">' + (I.length ? horas(I.reduce((x, i) => x + conten(i), 0) / I.length) : '—') + '</b><small>desde la 1.ª consulta anómala hasta la suspensión · actual: 120 h (ilustrativo)</small></div></div>' +
     '<section class="box"><div class="form"><div class="fld"><label for="f-ent">Entidad</label><select id="f-ent"><option value="">Todas</option>' + CONV.map(cv => '<option value="' + cv.id + '"' + (S.ui.fEnt === cv.id ? ' selected' : '') + '>' + esc(cv.entidad) + '</option>').join('') + '</select></div><div class="fld"><label for="f-usr">Usuario</label><input type="text" id="f-usr" value="' + esc(S.ui.fUsr) + '" placeholder="Ej. lucia"></div><button type="button" class="btn" data-a="filtrar">Filtrar</button><button type="button" class="btn btn-p" data-a="informeOCI">Generar informe de fiscalización</button></div></section>' +
     '<section class="box flush"><div class="boxhead"><h2>Consultas</h2><span class="hint">' + (tot > 40 ? 'Mostrando 40 de ' + tot : tot + ' registros') + '</span></div><div class="scroll"><table><thead><tr><th>Fecha</th><th>Entidad · usuario</th><th>DNI</th><th>Motivo</th><th>Registro</th></tr></thead><tbody>' + q.map(x => { const c = byId(x.cuenta); return '<tr><td>' + fmt(x.t) + '</td><td>' + esc(convOf(c).entidad) + '<small>' + esc(c.usuario) + '</small></td><td>' + esc(x.dni) + '</td><td>' + esc(x.motivo) + '<small>' + esc(x.ref) + '</small></td><td>' + x.id + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
 }
@@ -544,10 +561,10 @@ const A = {
   },
   codigo() {
     const c = byId(S.login.cuenta), v = $('#l-cod').value.trim();
-    if (v === c.codigo) { S.who = { rol: 'entidad', cuenta: c.id }; S.view = 'consulta'; S.login.intentos = 0; return render(); }
-    S.login.intentos++;
-    if (S.login.intentos >= 3) { c.bloqueo = S.now + 15 * MIN; S.login.paso = 'bloqueo'; S.login.intentos = 0; S.login.error = ''; return render(); }
-    lerr('Código incorrecto. Te quedan ' + (3 - S.login.intentos) + ' intentos.');
+    if (v === c.codigo) { c.fallos = 0; S.who = { rol: 'entidad', cuenta: c.id }; S.view = 'consulta'; return render(); }
+    c.fallos = (c.fallos || 0) + 1;
+    if (c.fallos >= 3) { c.bloqueo = S.now + 15 * MIN; c.fallos = 0; S.login.paso = 'bloqueo'; S.login.error = ''; return render(); }
+    lerr('Código incorrecto. Te quedan ' + (3 - c.fallos) + ' intentos antes del bloqueo.');
   },
   esperar() { S.now += 15 * MIN; tick(); render(); },
   reintentar() { S.login.paso = 'clave'; S.login.error = ''; render(); },
@@ -583,7 +600,8 @@ const A = {
     const c = actual();
     S.intentosCampo[c.id] = (S.intentosCampo[c.id] || 0) + 1;
     const n = S.intentosCampo[c.id];
-    if (n >= 3) crearAlerta(c, 'Intentos reiterados a campos no autorizados', n + ' intentos de ver campos fuera del perfil', 'Media');
+    if (n === 1) S.campo0 = Object.assign(S.campo0 || {}, { [c.id]: S.now });
+    if (n >= 3) crearAlerta(c, 'Intentos reiterados a campos no autorizados', n + ' intentos de ver campos fuera del perfil', 'Media', (S.campo0 || {})[c.id]);
     toast('«' + FIELDS[d.f] + '» no está autorizado por el convenio. El intento quedó registrado.', true);
   },
   solicitar() {
@@ -602,9 +620,25 @@ const A = {
     S.solicitudes.unshift({ id: 'SOL-ACC-' + pad(S.seq.solicitud++, 3), tipo: 'Baja', conv: c.conv, cuenta: c.id, nombre: c.nombre, usuario: c.usuario, just: 'El usuario ya no labora en la entidad.', estado: 'Pendiente', t: S.now, por: 'Carlos Vega' });
     render(); toast('Baja solicitada a la OTI.');
   },
+  renovar(d) {
+    const c = byId(d.id), cv = convOf(c);
+    if (cv.vence <= c.vence) return toast('El convenio vence el ' + fmtD(cv.vence) + ': primero debe renovarse el convenio.', true);
+    S.solicitudes.unshift({ id: 'SOL-ACC-' + pad(S.seq.solicitud++, 3), tipo: 'Renovación', conv: c.conv, cuenta: c.id, nombre: c.nombre, usuario: c.usuario, venceAct: c.vence, venceSol: masAnio(c.vence), just: 'El usuario continúa en el cargo y necesita mantener el acceso.', estado: 'Pendiente', t: S.now, por: 'Carlos Vega' });
+    c.renov = true; tick(); aviso(c.id, 'Tu entidad pidió la renovación de tu cuenta.');
+    render(); toast('Renovación solicitada a la OTI. La cuenta pasó a «en renovación».');
+  },
   selSol(d) { S.ui.selSol = d.id; render(); },
   aprobar(d) {
     const s = solById(d.id), cv = convById(s.conv);
+    if (s.tipo === 'Renovación') {
+      const c = byId(s.cuenta);
+      if (c.estado !== 'Activa') { s.estado = 'Rechazada'; s.motivo = 'La cuenta ya no estaba activa'; s.resT = S.now; render(); return toast('La cuenta ya no está activa: la renovación no procede.', true); }
+      const vence = s.venceSol > cv.vence ? cv.vence : s.venceSol;
+      c.vence = vence; c.renov = false; c.avisado = false; tick();
+      s.estado = 'Aprobada'; s.resT = S.now; s.venceApl = vence;
+      aviso(c.id, 'Tu cuenta se renovó hasta el ' + fmtD(vence) + '.');
+      render(); return toast('Cuenta ' + c.id + ' renovada hasta ' + fmtD(vence) + '.');
+    }
     if (s.tipo === 'Baja') {
       const c = byId(s.cuenta); c.estado = 'Desactivada'; c.motivo = 'Baja solicitada por la entidad';
       s.estado = 'Aprobada'; s.resT = S.now; aviso(c.id, 'Tu cuenta fue dada de baja a pedido de tu entidad.');
@@ -622,7 +656,9 @@ const A = {
   rechazar(d) {
     const s = solById(d.id), m = $('#o-mot').value.trim();
     if (!m) return toast('Escribe el motivo del rechazo.', true);
-    s.estado = 'Rechazada'; s.motivo = m; s.resT = S.now; render(); toast('Solicitud rechazada.');
+    s.estado = 'Rechazada'; s.motivo = m; s.resT = S.now;
+    if (s.tipo === 'Renovación') { const c = byId(s.cuenta); c.renov = false; tick(); aviso(c.id, 'La OTI rechazó la renovación de tu cuenta: ' + m); }
+    render(); toast('Solicitud rechazada.');
   },
   suspender(d) { const c = byId(d.id); c.estado = 'Suspendida'; c.motivo = 'Suspensión manual de la OTI'; aviso(c.id, 'Tu cuenta fue suspendida por la OTI.'); render(); },
   rehabilitar(d) {
@@ -630,7 +666,7 @@ const A = {
     if (incAbierto(c.id)) return toast('No se puede rehabilitar: hay un incidente abierto sobre esta cuenta.', true);
     c.estado = 'Activa'; c.motivo = ''; aviso(c.id, 'Tu cuenta fue rehabilitada.'); render();
   },
-  desbloquear(d) { byId(d.id).bloqueo = 0; render(); toast('Bloqueo retirado.'); },
+  desbloquear(d) { byId(d.id).bloqueo = 0; byId(d.id).fallos = 0; render(); toast('Bloqueo retirado.'); },
   preDesactivar(d) { S.ui.confirm = d.id; render(); },
   desactivar(d) { const c = byId(d.id); c.estado = 'Desactivada'; c.motivo = 'Desactivada por la OTI'; S.ui.confirm = null; aviso(c.id, 'Tu cuenta fue desactivada por la OTI.'); render(); },
   selAlerta(d) { S.ui.selAlerta = d.id; render(); },
@@ -674,7 +710,7 @@ const A = {
   sim3() {
     const c = byId('CA-00512');
     if (c.estado !== 'Activa') return toast('La cuenta de Lucía no está activa.', true);
-    c.bloqueo = S.now + 15 * MIN; S.who = null; S.login = { cuenta: c.id, paso: 'bloqueo', intentos: 0, error: '' }; S.view = 'login'; S.ui.panel = false; render();
+    c.bloqueo = S.now + 15 * MIN; c.fallos = 0; S.who = null; S.login = { cuenta: c.id, paso: 'bloqueo', intentos: 0, error: '' }; S.view = 'login'; S.ui.panel = false; render();
   },
   simAnom() {
     const c = byId('CA-00512');
